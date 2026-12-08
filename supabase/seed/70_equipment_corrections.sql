@@ -302,3 +302,6 @@ begin
            (select f.sort + 1 from public.register_fields f where f.section_id = sec and f.asset_id = (select id from public.assets where code = 'DGS-01'));
   end if;
 end $$;
+
+-- Maintenance points (QR + live photos) seeded from the PM library (owner, 2026-12-08).
+select public.seed_maint_points();

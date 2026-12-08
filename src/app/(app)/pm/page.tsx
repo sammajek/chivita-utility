@@ -5,7 +5,7 @@ import {
   completedPeriods, FREQ_LABEL, PM_FREQUENCIES, pmAdherence, pmPeriodEnd, pmPeriodLabel, pmPeriodStart,
   RESULT_LABEL, type PmFrequency, CARRIED_OUT, pmName } from "@/lib/pm";
 import { logDateOf } from "@/lib/registers";
-import { addDays, lagosDate } from "@/lib/time";
+import { addDays, lagosDate, lagosInstant } from "@/lib/time";
 import { StatTile } from "@/components/BarList";
 import { ActionForm } from "@/components/ActionForm";
 import { PmForm } from "./PmForm";
@@ -80,6 +80,7 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
     ? await (await createClient()).from("attachments").select("entity_id").eq("entity_type", "pm_completion").in("entity_id", completions.map((c) => c.id).slice(0, 300))
     : { data: [] };
   const photoIds = ((ph ?? []) as { entity_id: string }[]).map((x) => x.entity_id);
+  const points = await loadPointChecks(tasks.map((t) => t.id), period, next);
   const canEnter = profile.active && can(profile, "enter_records");
   const isEngineer = can(profile, "engineer_tasks");
   const count = (r: string) => completions.filter((c) => c.result === r).length;
@@ -117,7 +118,7 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
       <Affirmations freq={freq} period={period} areas={area ? [area] : ["U1", "U2"]} canAffirm={isEngineer && profile.active}
         canWithdraw={can(profile, "manager_tasks")} tasks={tasks} completions={completions} />
 
-      <PmForm key={`${freq}-${period}-${area}`} tasks={tasks} existing={existing} names={names} periodStart={period} canEnter={canEnter} photos={photoIds} />
+      <PmForm key={`${freq}-${period}-${area}`} tasks={tasks} existing={existing} names={names} periodStart={period} canEnter={canEnter} photos={photoIds} points={points} />
 
       {isEngineer && <SpotChecks profileId={profile.id} />}
 
@@ -313,4 +314,25 @@ async function SpotChecks({ profileId }: { profileId: string }) {
       </ul>
     </section>
   );
+}
+
+/** Maintenance points (QR photo checks) linked to these PM tasks, with the check done in this PM period if any. */
+async function loadPointChecks(taskIds: string[], periodStart: string, periodEnd: string) {
+  const out: Record<string, { id: string; name: string; labelled: boolean; done: { at: string; by: string; result: string } | null }[]> = {};
+  if (!taskIds.length) return out;
+  const supabase = await createClient();
+  const { data: links } = await supabase.from("maint_point_tasks").select("pm_task_id, point:maint_points(id, name, active, code_issued_at)").in("pm_task_id", taskIds.slice(0, 300));
+  const rows = ((links ?? []) as unknown as { pm_task_id: string; point: { id: string; name: string; active: boolean; code_issued_at: string | null } }[]).filter((l) => l.point?.active);
+  if (!rows.length) return out;
+  const { data: checks } = await supabase.from("maint_point_checks").select("point_id, recorded_at, recorded_by_id, result")
+    .in("point_id", [...new Set(rows.map((r) => r.point.id))]).is("voided_at", null)
+    .gte("recorded_at", lagosInstant(periodStart).toISOString()).lt("recorded_at", lagosInstant(periodEnd).toISOString()).order("recorded_at", { ascending: false });
+  const cs = (checks ?? []) as { point_id: string; recorded_at: string; recorded_by_id: string | null; result: string }[];
+  const names = Object.fromEntries(await namesFor(cs.map((c) => c.recorded_by_id)));
+  for (const r of rows) {
+    const c = cs.find((x) => x.point_id === r.point.id);
+    (out[r.pm_task_id] ??= []).push({ id: r.point.id, name: r.point.name, labelled: !!r.point.code_issued_at,
+      done: c ? { at: formatLagos(c.recorded_at), by: c.recorded_by_id ? names[c.recorded_by_id] ?? "—" : "—", result: c.result } : null });
+  }
+  return out;
 }

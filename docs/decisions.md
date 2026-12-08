@@ -383,3 +383,20 @@ Each entry: date, decision, who decided, notes.
   for 7+ days (setting `hours_stale_days`); a service entered at more hours than the counter showed.
 - Screen: Preventive Maintenance → Running-hours cross-check (/pm/hours): counter, status per service, quick entry of
   last services (baselines). Worked example: `supabase/tests/99t2_hours_crosscheck_test.sql`.
+
+## 2026-12-08 — Component QR checks with live before/after photos
+- Problem: strainers/filters ticked as cleaned on the PM log without being cleaned.
+- Maintenance points = components of a machine (seeded from the PM library: strainers, filters, traps, screens,
+  elements, filter bags; 102 points on 41 machines). Admin → Maintenance Points to rename, switch off, add, link to PM tasks.
+  Jobs not tied to a machine in the PM library (general "Clean the air filters", steam traps, borehole strainer) were
+  not created: add them once the machine is chosen.
+- Each point gets its own secret QR label (Equipment → Labels → Component labels; shift manager or above issues them).
+- Scanning opens a 60-minute check for that person. The app offers only the live camera (no gallery): BEFORE photo,
+  AFTER photo (at least 2 min later, must differ from BEFORE), result √/X. Each photo is stamped with step, machine,
+  component, person, Lagos time and check number; photos with camera metadata (saved/gallery files) are refused;
+  exact or near copies (dHash within 6 of 64 bits) of any earlier photo of the same machine are refused and flagged
+  (flag kind photo_reuse). Settings: point_session_minutes, point_min_minutes, point_photo_match_bits.
+- A PM task linked to a labelled point cannot be ticked √/X until the point has a check in that PM period
+  (owner chose "block the tick"). Points without a label do not block, so PMs keep working while labels go up.
+- Limits (told to the owner): a determined person could photograph a picture shown on another screen; the stamp,
+  near-copy detection, the 2-minute rule, spot-checks and the photo review on the machine page make this hard to hide.

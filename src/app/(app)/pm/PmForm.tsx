@@ -46,8 +46,11 @@ function ResultPicker({ taskId, sel, onPick, allowPending, minDate }: { taskId: 
   );
 }
 
-export function PmForm({ tasks, existing, names, periodStart, canEnter, photos }: {
+export type PointCheck = { id: string; name: string; labelled: boolean; done: { at: string; by: string; result: string } | null };
+
+export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, points = {} }: {
   tasks: PmTask[];
+  points?: Record<string, PointCheck[]>;
   existing: Record<string, PmCompletion>;
   photos: string[];
   names: Record<string, string>;
@@ -87,6 +90,21 @@ export function PmForm({ tasks, existing, names, periodStart, canEnter, photos }
             <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-gray-700">
               {t.tasks.map((x, i) => <li key={i}>{x}</li>)}
             </ul>
+            {(points[t.id] ?? []).length > 0 && (
+              <div className="mt-2 rounded-lg bg-blue-50 p-2 text-xs">
+                <p className="mb-1 font-semibold text-brand-blue">QR photo checks (scan the component label: before &amp; after photos)</p>
+                <ul className="space-y-0.5">
+                  {points[t.id].map((p) => (
+                    <li key={p.id} className="flex flex-wrap gap-x-2">
+                      {p.done
+                        ? <span className={p.done.result === "done_ok" ? "font-semibold text-ok" : "font-semibold text-crit"}>{p.done.result === "done_ok" ? "✓" : "X"} {p.name}</span>
+                        : <span className={p.labelled ? "font-semibold text-warn" : "text-gray-500"}>○ {p.name}</span>}
+                      <span className="text-gray-500">{p.done ? `${p.done.by}, ${p.done.at}` : p.labelled ? "needed before ticking" : "no label yet (not required)"}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {ex && ex.result === "pending" ? (
               <div className="mt-2 space-y-1">
                 <p className="text-sm"><span className={`rounded border px-2 py-0.5 font-semibold ${RESULT_STYLE.pending}`}>P Pending</span>{" "}

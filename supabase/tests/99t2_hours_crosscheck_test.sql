@@ -41,6 +41,9 @@ begin
          'overview: 4 intervals waiting for a baseline at 4990 h';
 end $$;
 
+-- this test is about running hours: the component photo checks of CMP-04 are switched off here (tested in 99u)
+update public.maint_points set active = false where asset_id = (select id from public.assets where code = 'CMP-04');
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c9', true);
 do $$

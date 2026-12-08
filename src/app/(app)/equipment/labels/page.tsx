@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { requireProfile, can } from "@/lib/auth";
@@ -42,6 +43,7 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
         <select name="cat" defaultValue={sp.cat ?? ""} className="input max-w-xs py-2"><option value="">All categories</option>{(cats ?? []).map((c) => <option key={c.name}>{c.name}</option>)}</select>
         <button className="btn-secondary min-h-10">Show</button>
         <PrintButton />
+        <Link href="/equipment/point-labels" className="text-sm text-brand-blue">Component (strainer/filter) labels →</Link>
         <span className="text-xs text-gray-500">{labels.length} labels · scanning opens the machine’s page (sign-in needed). Codes point to {base}.</span>
       </form>
       {canIssue && <RoomCodes issued={(issued ?? []) as { area: string; issued_at: string }[]} />}

@@ -5,14 +5,14 @@ import { CAPABILITIES, NAV, ROLES, ROLE_LABELS, type Role } from "@/lib/roles";
 import { ActionForm } from "@/components/ActionForm";
 import { formatLagos } from "@/lib/time";
 import { describeStandard } from "@/lib/evaluate";
-import { addAsset, removeNeverExisted, saveMeter, saveRoleAccess, importStaffCsv, saveCause, saveCleaningActivity, saveCleaningZone, saveListItem, savePmTask, setRegisterAsset, saveStaff, setTempPassword, updateAsset, updateParameter, updateSetting, updateUser } from "./actions";
+import { addAsset, removeNeverExisted, saveMeter, saveRoleAccess, savePoint, linkPointTask, importStaffCsv, saveCause, saveCleaningActivity, saveCleaningZone, saveListItem, savePmTask, setRegisterAsset, saveStaff, setTempPassword, updateAsset, updateParameter, updateSetting, updateUser } from "./actions";
 import { AliasToggle, MonitorToggle } from "./Toggles";
 import type { Parameter } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 const TABS = [
-  ["users", "Users"], ["staff", "Staff"], ["access", "Access"], ["review", "To Review"], ["assets", "Equipment Inventory"], ["limits", "Limits"], ["registers", "Equipment Registers"], ["pm", "PM Tasks"], ["meters", "Meters"], ["lists", "Pick Lists"], ["cleaning", "Cleaning Setup"], ["causes", "Downtime Causes"], ["audit", "Audit Trail"], ["settings", "Settings"],
+  ["users", "Users"], ["staff", "Staff"], ["access", "Access"], ["review", "To Review"], ["assets", "Equipment Inventory"], ["limits", "Limits"], ["registers", "Equipment Registers"], ["pm", "PM Tasks"], ["meters", "Meters"], ["lists", "Pick Lists"], ["cleaning", "Cleaning Setup"], ["causes", "Downtime Causes"], ["points", "Maintenance Points"], ["audit", "Audit Trail"], ["settings", "Settings"],
 ] as const;
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; freq?: string; type?: string; eq?: string; who?: string; t?: string; act?: string; from?: string; role?: string }> }) {
@@ -43,6 +43,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {tab === "lists" && <PickLists />}
       {tab === "cleaning" && <CleaningSetup />}
       {tab === "causes" && <Causes type={sp.type ?? "Unplanned Breakdown"} eq={sp.eq ?? ""} />}
+      {tab === "points" && <Points eq={sp.eq ?? ""} />}
       {tab === "audit" && <Audit who={sp.who ?? ""} t={sp.t ?? ""} act={sp.act ?? ""} from={sp.from ?? ""} q={q} />}
       {tab === "settings" && <Settings />}
     </div>
@@ -321,6 +322,73 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </tbody>
           </table>
         </section>
+      </div>
+    );
+  }
+
+  /** Maintenance points: components with QR labels and before/after photo checks, linked to PM tasks. */
+  async function Points({ eq }: { eq: string }) {
+    const [{ data: pd }, { data: ad }] = await Promise.all([
+      supabase.from("maint_points").select("id, name, photo_mode, active, code_issued_at, asset:assets(id, code, name), links:maint_point_tasks(pm_task:pm_tasks(id, frequency, equipment_as_written))").order("name"),
+      supabase.from("assets").select("id, code, name").neq("status", "retired").order("code"),
+    ]);
+    type P = { id: string; name: string; photo_mode: string; active: boolean; code_issued_at: string | null; asset: { id: string; code: string; name: string };
+      links: { pm_task: { id: string; frequency: string; equipment_as_written: string } | null }[] };
+    const all = ((pd ?? []) as unknown as P[]).sort((a, b) => a.asset.code.localeCompare(b.asset.code) || a.name.localeCompare(b.name));
+    const codes = [...new Set(all.map((p) => p.asset.code))];
+    const shown = eq ? all.filter((p) => p.asset.code === eq) : all;
+    const asset = eq ? ((ad ?? []) as { id: string; code: string; name: string }[]).find((a) => a.code === eq) : undefined;
+    const { data: td } = asset ? await supabase.from("pm_tasks").select("id, frequency, equipment_as_written").eq("asset_id", asset.id).eq("active", true).order("frequency") : { data: [] };
+    const tasks = (td ?? []) as { id: string; frequency: string; equipment_as_written: string }[];
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-gray-600">Components (strainers, filters, traps…) checked with a QR label and live BEFORE/AFTER photos. A PM task linked to a component
+          cannot be ticked until the component has been checked in that PM period, once its label is issued.{" "}
+          <Link href="/equipment/point-labels" className="text-brand-blue">Print labels →</Link></p>
+        <form className="flex flex-wrap gap-2">
+          <input type="hidden" name="tab" value="points" />
+          <select name="eq" defaultValue={eq} className="input max-w-xs py-2"><option value="">All machines ({all.length} components)</option>{codes.map((c) => <option key={c}>{c}</option>)}</select>
+          <button className="btn-secondary min-h-10">Show</button>
+        </form>
+        {shown.map((p) => (
+          <div key={p.id} className={`card space-y-2 ${p.active ? "" : "opacity-60"}`}>
+            <ActionForm action={savePoint} submit="Save" className="grid gap-2 sm:grid-cols-4">
+              <input type="hidden" name="id" value={p.id} />
+              <div className="text-sm sm:col-span-4"><b>{p.asset.code}</b> {p.asset.name}
+                <span className="ml-2 text-xs text-gray-500">{p.code_issued_at ? `label issued ${p.code_issued_at.slice(0, 10)}` : "no label yet"}</span></div>
+              <input name="name" defaultValue={p.name} className="input py-2 sm:col-span-2" required minLength={3} />
+              <select name="photo_mode" defaultValue={p.photo_mode} className="input py-2">
+                <option value="before_after">Before + after photos</option><option value="after_only">After photo only</option>
+              </select>
+              <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="active" defaultChecked={p.active} /> In use</label>
+            </ActionForm>
+            <div className="flex flex-wrap gap-2 text-xs">
+              {p.links.filter((l) => l.pm_task).map((l) => (
+                <ActionForm key={l.pm_task!.id} action={linkPointTask} submit="Unlink" className="flex items-center gap-1 rounded bg-gray-50 px-2 py-1">
+                  <input type="hidden" name="point_id" value={p.id} /><input type="hidden" name="task_id" value={l.pm_task!.id} /><input type="hidden" name="op" value="unlink" />
+                  <span>PM: {l.pm_task!.frequency.replace("_", "-")}</span>
+                </ActionForm>
+              ))}
+              {eq && tasks.length > 0 && (
+                <ActionForm action={linkPointTask} submit="Link" className="flex items-center gap-1">
+                  <input type="hidden" name="point_id" value={p.id} /><input type="hidden" name="op" value="link" />
+                  <select name="task_id" className="input py-1 text-xs">{tasks.map((t) => <option key={t.id} value={t.id}>{t.frequency.replace("_", "-")} PM</option>)}</select>
+                </ActionForm>
+              )}
+            </div>
+          </div>
+        ))}
+        <details className="card">
+          <summary className="cursor-pointer font-semibold">Add a Component</summary>
+          <ActionForm action={savePoint} submit="Add" className="mt-2 grid gap-2 sm:grid-cols-3">
+            <select name="asset_id" className="input py-2" required defaultValue={asset?.id ?? ""}>
+              <option value="">Machine…</option>{((ad ?? []) as { id: string; code: string; name: string }[]).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}
+            </select>
+            <input name="name" className="input py-2" placeholder="Component / job, e.g. Cleaning of suction strainer" required minLength={3} />
+            <select name="photo_mode" className="input py-2"><option value="before_after">Before + after photos</option><option value="after_only">After photo only</option></select>
+          </ActionForm>
+          <p className="mt-1 text-xs text-gray-500">Then choose the machine above to link it to its PM task.</p>
+        </details>
       </div>
     );
   }

@@ -46,6 +46,8 @@ const KIND: Record<string, string> = {
   pm_photo_missing: "PM photo missing",
   pm_spot_check: "PM spot-checks not done",
   pm_early_failure: "Breakdown soon after PM",
+  hours_check: "Running-hours data",
+  photo_reuse: "Reused photo refused",
 };
 const SEV: Record<string, string> = { critical: "border-l-crit", warning: "border-l-warn", info: "border-l-gray-300" };
 const LEVEL = ["Reminder", "Escalated to on-duty engineer", "Escalated to shift manager"];

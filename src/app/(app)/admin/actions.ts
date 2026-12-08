@@ -356,3 +356,29 @@ export async function saveRoleAccess(_p: AdminState, f: FormData): Promise<Admin
   revalidatePath("/", "layout");
   return { ok: changed ? `${ROLE_LABELS[role]}: ${changed} change${changed === 1 ? "" : "s"} saved. People in this role see them on their next page load.` : "No changes." };
 }
+
+/** Add or edit a maintenance point (component with a QR label and photo checks). */
+export async function savePoint(_p: AdminState, f: FormData): Promise<AdminState> {
+  await requireCap("manager_tasks");
+  const supabase = await createClient();
+  const name = String(f.get("name") ?? "").trim();
+  const mode = f.get("photo_mode") === "after_only" ? "after_only" : "before_after";
+  if (name.length < 3) return { error: "Name the component or job." };
+  const id = String(f.get("id") ?? "");
+  const { error } = id
+    ? await supabase.from("maint_points").update({ name, photo_mode: mode, active: f.get("active") === "on" } as never).eq("id", id)
+    : await supabase.from("maint_points").insert({ asset_id: String(f.get("asset_id")), name, photo_mode: mode } as never);
+  if (error?.code === "23505") return { error: "That machine already has a component with this name." };
+  return done(error, id ? "Saved." : "Component added. Link it to its PM task and print its label.");
+}
+
+export async function linkPointTask(_p: AdminState, f: FormData): Promise<AdminState> {
+  await requireCap("manager_tasks");
+  const supabase = await createClient();
+  const point_id = String(f.get("point_id")), pm_task_id = String(f.get("task_id"));
+  const { error } = f.get("op") === "unlink"
+    ? await supabase.from("maint_point_tasks").delete().eq("point_id", point_id).eq("pm_task_id", pm_task_id)
+    : await supabase.from("maint_point_tasks").insert({ point_id, pm_task_id } as never);
+  if (error?.code === "23505") return { error: "Already linked." };
+  return done(error, f.get("op") === "unlink" ? "Unlinked." : "Linked.");
+}

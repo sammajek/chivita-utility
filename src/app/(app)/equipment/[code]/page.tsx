@@ -1,3 +1,4 @@
+import { PointChecks } from "./PointChecks";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireProfile, can } from "@/lib/auth";
@@ -77,6 +78,8 @@ export default async function EquipmentDetail({ params, searchParams }: { params
           <StateForm assetId={a.id} code={code} current={a.op_state} />
         </section>
       )}
+
+      <PointChecks assetId={a.id} />
 
       {(intervals ?? []).length > 0 && (
         <section className="card space-y-2">
