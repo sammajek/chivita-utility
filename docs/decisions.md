@@ -400,3 +400,12 @@ Each entry: date, decision, who decided, notes.
   (owner chose "block the tick"). Points without a label do not block, so PMs keep working while labels go up.
 - Limits (told to the owner): a determined person could photograph a picture shown on another screen; the stamp,
   near-copy detection, the 2-minute rule, spot-checks and the photo review on the machine page make this hard to hide.
+
+## 2026-12-08 — HMI photo reading tested on 18 site photos
+- Owner sent 18 HMI photos (VAM chiller TAC S2 E4 XN/2137, Trane Adaptive Control, Ingersoll Rand compressor,
+  Weishaupt boiler, Mizami/Weishaupt boiler with steam flow, WTP Siemens panel). Photos not stored in the repo.
+- Scored against 94 values read by eye: the existing on-phone OCR read 11%. Glare, reflections on the glass and LCD
+  fonts defeat Tesseract. Best single method found: local (adaptive) threshold at 2400 px (≈23%); both methods
+  combined: 30%. The app now runs both and combines them. The operator still confirms every value.
+- A reliable reading (>90%) would need a vision AI service: plant photos would leave the company systems and there is
+  a per-photo cost, so it needs the owner's OK (and IT approval) before anything is built.

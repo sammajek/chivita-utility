@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { enhanceForOcr } from "@/lib/ocr-image";
+import { adaptiveForOcr, enhanceForOcr } from "@/lib/ocr-image";
 import { matchOcr, rowsFromWords, type MatchResult, type OcrField, type OcrWord } from "@/lib/ocr-match";
 
 export interface CaptureResult extends MatchResult {
@@ -10,27 +10,40 @@ export interface CaptureResult extends MatchResult {
   text: string;
 }
 
-/** Shrinks the photo, converts it to high-contrast greyscale for OCR, and returns both versions. */
-async function prepare(file: File): Promise<{ ocr: HTMLCanvasElement; jpeg: Blob }> {
+/**
+ * Shrinks the photo for storage and makes two high-contrast versions for OCR: the global contrast stretch, and a local
+ * (adaptive) threshold at higher resolution that copes better with glare and LCD screens. Both are read and combined.
+ */
+async function prepare(file: File): Promise<{ ocr: HTMLCanvasElement[]; jpeg: Blob }> {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const w = Math.round(bmp.width * scale);
-  const h = Math.round(bmp.height * scale);
-  const photo = document.createElement("canvas");
-  photo.width = w;
-  photo.height = h;
-  photo.getContext("2d")!.drawImage(bmp, 0, 0, w, h);
+  const canvasAt = (max: number) => {
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale);
+    c.height = Math.round(bmp.height * scale);
+    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+    return c;
+  };
+  const photo = canvasAt(1600);
   const jpeg = await new Promise<Blob>((res) => photo.toBlob((b) => res(b!), "image/jpeg", 0.75));
 
-  const ocr = document.createElement("canvas");
-  ocr.width = w;
-  ocr.height = h;
-  const ctx = ocr.getContext("2d")!;
-  ctx.drawImage(photo, 0, 0);
-  const img = ctx.getImageData(0, 0, w, h);
-  enhanceForOcr(img.data);
-  ctx.putImageData(img, 0, 0);
-  return { ocr, jpeg };
+  const global = canvasAt(1600);
+  const g = global.getContext("2d")!;
+  const gi = g.getImageData(0, 0, global.width, global.height);
+  enhanceForOcr(gi.data);
+  g.putImageData(gi, 0, 0);
+
+  // upscaled (not just shrunk) so small HMI digits get enough pixels
+  const local = document.createElement("canvas");
+  const up = 2400 / Math.max(bmp.width, bmp.height);
+  local.width = Math.round(bmp.width * up);
+  local.height = Math.round(bmp.height * up);
+  const l = local.getContext("2d")!;
+  l.drawImage(bmp, 0, 0, local.width, local.height);
+  const li = l.getImageData(0, 0, local.width, local.height);
+  adaptiveForOcr(li.data, local.width, local.height, 20, 10);
+  l.putImageData(li, 0, 0);
+  return { ocr: [local, global], jpeg };
 }
 
 /**
@@ -75,16 +88,22 @@ export function HmiCapture({ fields, folder, onResult }: {
         gzip: true,
       });
       await worker.setParameters({ tessedit_pageseg_mode: "11" as never }); // sparse text: HMI labels and values
-      const { data } = await worker.recognize(ocr, {}, { blocks: true });
-      await worker.terminate();
-      const text = data.text ?? "";
       type Block = { paragraphs: { lines: { words: OcrWord[] }[] }[] };
-      const words = ((data.blocks ?? []) as unknown as Block[]).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
-      // label and value usually sit far apart on an HMI; rows rebuilt from positions keep them together
-      const byRows = matchOcr(rowsFromWords(words), fields);
-      const byLines = matchOcr(text.split(/\r?\n/), fields);
+      const rows: string[] = [];
+      const lines: string[] = [];
+      for (const [i, canvas] of ocr.entries()) {
+        setBusy(`Reading the screen… (${i + 1}/${ocr.length})`);
+        const { data } = await worker.recognize(canvas, {}, { blocks: true });
+        const words = ((data.blocks ?? []) as unknown as Block[]).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)));
+        // label and value usually sit far apart on an HMI; rows rebuilt from positions keep them together
+        rows.push(...rowsFromWords(words));
+        lines.push(...(data.text ?? "").split(/\r?\n/));
+      }
+      await worker.terminate();
+      const byRows = matchOcr(rows, fields);
+      const byLines = matchOcr(lines, fields);
       const best = Object.keys(byLines.suggestions).length > Object.keys(byRows.suggestions).length ? byLines : byRows;
-      onResult({ ...best, photoPath, previewUrl, text: rowsFromWords(words).join("\n") || text });
+      onResult({ ...best, photoPath, previewUrl, text: rows.join("\n") || lines.join("\n") });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not read the photo. Enter the values by hand.");
     } finally {
