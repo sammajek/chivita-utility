@@ -409,3 +409,8 @@ Each entry: date, decision, who decided, notes.
   combined: 30%. The app now runs both and combines them. The operator still confirms every value.
 - A reliable reading (>90%) would need a vision AI service: plant photos would leave the company systems and there is
   a per-photo cost, so it needs the owner's OK (and IT approval) before anything is built.
+
+## 2026-12-12 — HMI readings stay manual (no vision AI for now)
+- Owner chose manual entry of HMI values for now: the vision AI option has a monthly bill (estimated ~$4–$500/month
+  depending on model and volume) and needs IT approval. The on-phone reader (30% on site photos) stays as a helper;
+  the HMI photo is still saved as evidence. Revisit when IT is involved.
