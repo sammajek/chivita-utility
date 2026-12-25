@@ -35,12 +35,14 @@ export async function issueLocationCode(_p: LocState, f: FormData): Promise<LocS
   return { ok: "New code issued: print this label now (it is shown once). Older labels for this location stop working.", label: { name: l.name, area: l.area, svg } };
 }
 
-export async function scanLocation(id: string, k: string, pos: { lat: number; lng: number; accuracy: number } | null, deviceTime: string) {
+export async function scanLocation(id: string, k: string, pos: { lat: number; lng: number; accuracy: number } | null, deviceTime: string,
+  action: "auto" | "check_out" | "shift" = "auto") {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("scan_duty_location", {
-    p_location: id, p_secret: k, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_accuracy: pos?.accuracy ?? null, p_device_time: deviceTime,
+    p_location: id, p_secret: k, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_accuracy: pos?.accuracy ?? null, p_device_time: deviceTime, p_action: action,
   } as never);
   if (error) return { error: error.message };
   revalidatePath("/duty");
-  return { result: data as { status: string; distance_m: number | null; radius_m: number; location: string; checked_in: boolean; scanned_at: string; shift: string; shift_date: string } };
+  revalidatePath("/");
+  return { result: data as { status: string; distance_m: number | null; radius_m: number; location: string; checked_in: boolean; scanned_at: string; shift: string; shift_date: string; purpose: "check_in" | "check_out" | "presence" | "shift_check_in"; arrived_at: string | null } };
 }

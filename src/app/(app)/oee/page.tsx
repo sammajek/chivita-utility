@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { assetKpis, oee, performance, quality, type DowntimeEvent } from "@/lib/kpi";
 import { addDays, lagosDate, lagosInstant } from "@/lib/time";
 import { StatTile } from "@/components/BarList";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { periodParams, resolvePeriod } from "@/lib/period";
 
 export const dynamic = "force-dynamic";
 
@@ -13,14 +15,14 @@ interface Inputs { asset_id: string; in_spec: number; judged: number; output: nu
 const pct = (v: number | null) => (v === null ? "—" : `${(v * 100).toFixed(1)}%`);
 
 /** Utility OEE per equipment: Availability × Performance × Quality. */
-export default async function OeePage({ searchParams }: { searchParams: Promise<{ days?: string; area?: string }> }) {
+export default async function OeePage({ searchParams }: { searchParams: Promise<{ days?: string; period?: string; from?: string; to?: string; area?: string }> }) {
   const profile = await requireProfile();
   const sp = await searchParams;
-  const days = [7, 30, 90].includes(Number(sp.days)) ? Number(sp.days) : 30;
+  const per = resolvePeriod(sp, lagosDate(new Date()), "last_30_days");
   const area = sp.area === "U1" || sp.area === "U2" ? sp.area : null;
   const now = new Date();
-  const to = lagosInstant(addDays(lagosDate(now), 1), 0);
-  const from = lagosInstant(addDays(lagosDate(now), 1 - days), 0);
+  const to = lagosInstant(addDays(per.to, 1), 0);
+  const from = lagosInstant(per.from, 0);
   const supabase = await createClient();
   let aq = supabase.from("assets").select("id, code, name, area, rated_output, rated_unit").neq("status", "retired").order("code");
   if (area) aq = aq.eq("area", area);
@@ -48,7 +50,6 @@ export default async function OeePage({ searchParams }: { searchParams: Promise<
   }).filter((r) => r.q !== null || r.k.failures > 0 || r.p !== null);
   const full = rows.filter((r) => r.o !== null);
   const avg = (xs: (number | null)[]) => { const v = xs.filter((n): n is number => n !== null); return v.length ? v.reduce((t, n) => t + n, 0) / v.length : null; };
-  const link = (o: Record<string, string>) => `/oee?${new URLSearchParams({ days: String(days), ...(area ? { area } : {}), ...o })}`;
   const isAdmin = can(profile, "manager_tasks");
 
   return (
@@ -56,21 +57,22 @@ export default async function OeePage({ searchParams }: { searchParams: Promise<
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">Utility OEE</h1>
-          <p className="page-sub">OEE = Availability × Performance × Quality, per equipment, for the last {days} days.</p>
+          <p className="page-sub">OEE = Availability × Performance × Quality, per equipment, for {per.label}.</p>
         </div>
         <div className="flex flex-wrap gap-1">
-          {[7, 30, 90].map((d) => <Link key={d} href={link({ days: String(d) })} className={`tab ${d === days ? "tab-on" : ""}`}>{d} days</Link>)}
-          {[["", "Both areas"], ["U1", "Utility 1"], ["U2", "Utility 2"]].map(([v, l]) => (
-            <Link key={v} href={`/oee?${new URLSearchParams({ days: String(days), ...(v ? { area: v } : {}) })}`} className={`tab ${(area ?? "") === v ? "tab-on" : ""}`}>{l}</Link>
+          {[["", "Both Areas"], ["U1", "Utility 1"], ["U2", "Utility 2"]].map(([v, l]) => (
+            <Link key={v} href={`/oee?${new URLSearchParams({ ...periodParams(per), ...(v ? { area: v } : {}) })}`} className={`tab ${(area ?? "") === v ? "tab-on" : ""}`}>{l}</Link>
           ))}
         </div>
       </div>
 
+      <PeriodPicker preset={per.preset} from={per.from} to={per.to} today={lagosDate(now)} keep={{ area: area ?? undefined }} />
+
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Average OEE" value={pct(avg(full.map((r) => r.o)))} sub={`${full.length} equipment with all three factors`} />
-        <StatTile label="Average availability" value={pct(avg(rows.map((r) => r.k.availability)))} sub="unplanned downtime only" />
-        <StatTile label="Average performance" value={pct(avg(rows.map((r) => r.p)))} sub="output ÷ rated output" />
-        <StatTile label="Average quality" value={pct(avg(rows.map((r) => r.q)))} sub="readings in spec" />
+        <StatTile label="Average Availability" value={pct(avg(rows.map((r) => r.k.availability)))} sub="Unplanned downtime only" />
+        <StatTile label="Average Performance" value={pct(avg(rows.map((r) => r.p)))} sub="Output ÷ rated output" />
+        <StatTile label="Average Quality" value={pct(avg(rows.map((r) => r.q)))} sub="Readings in spec" />
       </section>
 
       <div className="table-wrap">

@@ -12,15 +12,15 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 /** Groups of actions an admin can give or take away per role (Admin → Access). Enforced by the database. */
 export const CAPABILITIES = [
-  { key: "enter_records", label: "Enter records",
+  { key: "enter_records", label: "Enter Records",
     detail: "Readings, PM results, downtime, water results, cleaning checks, patrols, evidence photos; change equipment state; correct or void own entries; check in/out and handover" },
-  { key: "engineer_tasks", label: "Engineer tasks",
+  { key: "engineer_tasks", label: "Engineer Tasks",
     detail: "Correct or void anyone’s records; close downtime; resolve flags and follow-ups; RCA; calibration; AMC visits; jobs & POs; affirm PM periods; tick training; loggers" },
-  { key: "shift_manager_tasks", label: "Shift manager tasks",
+  { key: "shift_manager_tasks", label: "Shift Manager Tasks",
     detail: "Sign off handovers and cleaning; set up patrol points; KPI entries for others; issue machine scan labels" },
-  { key: "manager_tasks", label: "Section manager tasks",
+  { key: "manager_tasks", label: "Section Manager Tasks",
     detail: "Admin screen: edit equipment, limits, registers, PM tasks, meters, pick lists, staff; AMC contracts and planned months; withdraw PM affirmations" },
-  { key: "admin_tasks", label: "Admin tasks",
+  { key: "admin_tasks", label: "Admin Tasks",
     detail: "Activate users and change roles; import staff; issue logger keys; change these access rights" },
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number]["key"];

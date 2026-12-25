@@ -18,7 +18,7 @@ export function FlagActions({ id, acknowledged, canResolve }: { id: string; ackn
         <form action={action} className="flex w-full gap-2">
           <input type="hidden" name="id" value={id} />
           <input name="note" className="input py-2" placeholder="How was it resolved?" required minLength={3} />
-          <button className="btn-primary min-h-10 px-3 text-sm" disabled={pending}>Close flag</button>
+          <button className="btn-primary min-h-10 px-3 text-sm" disabled={pending}>Close Flag</button>
         </form>
       )}
       {state.error && <span className="text-sm text-crit">{state.error}</span>}

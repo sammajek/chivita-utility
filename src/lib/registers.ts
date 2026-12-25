@@ -30,10 +30,10 @@ export function slotDue(kind: SlotKind, logDate: string, slot: string): Date {
 }
 
 export const SLOT_LABEL: Record<string, string> = {
-  day: "Day shift",
-  night: "Night shift",
-  high: "Day high",
-  low: "Day low",
+  day: "Day Shift",
+  night: "Night Shift",
+  high: "Day High",
+  low: "Day Low",
 };
 
 export function slotLabel(kind: SlotKind, slot: string): string {

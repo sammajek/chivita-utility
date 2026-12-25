@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { resolvePeriod } from "@/lib/period";
+import { lagosDate as _lagosDate } from "@/lib/time";
 import { requireProfile, can } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { namesFor } from "@/lib/data/pm";
@@ -13,12 +16,13 @@ interface Row {
 }
 
 /** Handover notes: every shift's structured handover, who received it and whether a manager signed it. */
-export default async function HandoverList() {
+export default async function HandoverList({ searchParams }: { searchParams: Promise<{ period?: string; from?: string; to?: string }> }) {
   const profile = await requireProfile();
+  const per = resolvePeriod(await searchParams, _lagosDate(new Date()), "last_7_days");
   const supabase = await createClient();
   const [{ data }, { data: mine }, { data: legacy }] = await Promise.all([
     supabase.from("handovers").select("id, shift_date, shift, areas, footnote, open_flags, recorded_by_id, recorded_at, received_by, received_at, manager_at, is_demo")
-      .order("recorded_at", { ascending: false }).limit(60),
+      .gte("shift_date", per.from).lte("shift_date", per.to).order("recorded_at", { ascending: false }).limit(1000),
     supabase.from("duty_sessions").select("id").eq("profile_id", profile.id).is("checked_out_at", null).limit(1),
     supabase.from("duty_sessions").select("id, shift_date, shift, handover_note, checked_out_at, profile:profiles(full_name)")
       .not("handover_note", "is", null).order("checked_out_at", { ascending: false }).limit(10),
@@ -38,8 +42,8 @@ export default async function HandoverList() {
           <p className="page-sub">One handover report per shift (Utility Handover Report), written by anyone on duty and acknowledged by anyone on the next shift.</p>
         </div>
         {onDuty
-          ? <Link href="/handover/new" className="btn-primary btn-sm">Shift handover &amp; check out</Link>
-          : <Link href="/duty" className="btn-secondary btn-sm">Check in first</Link>}
+          ? <Link href="/handover/new" className="btn-primary btn-sm">Shift Handover &amp; Check Out</Link>
+          : <Link href="/duty" className="btn-secondary btn-sm">Check In First</Link>}
       </div>
       {onDuty && <PreviousHandover profileId={profile.id} />}
       {(toAck.length > 0 || toSign.length > 0) && (
@@ -48,9 +52,11 @@ export default async function HandoverList() {
           {toSign.length > 0 && `${toSign.length} waiting for a manager’s signature.`}
         </p>
       )}
+      <PeriodPicker preset={per.preset} from={per.from} to={per.to} today={_lagosDate(new Date())} />
+      <p className="text-sm text-gray-500">Handovers for {per.label} ({rows.length})</p>
       <div className="table-wrap">
         <table className="data-table min-w-[760px]">
-          <thead><tr><th>Shift</th><th>Areas</th><th>Written by</th><th>Acknowledged by</th><th>Manager</th><th className="num">Open flags</th></tr></thead>
+          <thead><tr><th>Shift</th><th>Areas</th><th>Written by</th><th>Acknowledged by</th><th>Manager</th><th className="num">Open Flags</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>

@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
-import { loadTrend, TREND_DAYS } from "@/lib/data/trend";
+import { loadTrend } from "@/lib/data/trend";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { periodParams } from "@/lib/period";
 import { describeStandard, STATUS_LABEL } from "@/lib/evaluate";
-import { formatLagos } from "@/lib/time";
+import { formatLagos, lagosDate } from "@/lib/time";
 import { TrendChart } from "@/components/TrendChart";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { Status } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-type Search = { field?: string; asset?: string; days?: string };
+type Search = { field?: string; asset?: string; days?: string; period?: string; from?: string; to?: string };
 
 export default async function TrendPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<Search> }) {
   await requireProfile();
@@ -18,12 +20,12 @@ export default async function TrendPage({ params, searchParams }: { params: Prom
   const sp = await searchParams;
   const t = await loadTrend(key, sp);
   if (!t) notFound();
-  const { detail, choices, field, asset, days, points } = t;
+  const { detail, choices, field, asset, period, points } = t;
   const p = field?.parameter;
   const numeric = points.filter((d) => d.value !== null);
   const inSpec = points.filter((d) => d.status === "ok").length;
   const judged = points.filter((d) => d.status !== "info").length;
-  const q = new URLSearchParams({ ...(field ? { field: field.id } : {}), ...(asset ? { asset: asset.id } : {}), days: String(days) });
+  const q = new URLSearchParams({ ...(field ? { field: field.id } : {}), ...(asset ? { asset: asset.id } : {}), ...periodParams(period) });
   const stats = numeric.length
     ? {
         min: Math.min(...numeric.map((d) => d.value!)),
@@ -40,7 +42,8 @@ export default async function TrendPage({ params, searchParams }: { params: Prom
         <p className="page-sub">{detail.register.document_no}</p>
       </div>
 
-      <form className="card grid gap-3 sm:grid-cols-4" action={`/registers/${key}/trend`}>
+      <form className="card grid gap-3 sm:grid-cols-3" action={`/registers/${key}/trend`}>
+        {Object.entries(periodParams(period)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         {detail.assets.length > 0 && (
           <label className="block">
             <span className="text-xs font-medium text-gray-600">Equipment</span>
@@ -57,14 +60,11 @@ export default async function TrendPage({ params, searchParams }: { params: Prom
             ))}
           </select>
         </label>
-        <label className="block">
-          <span className="text-xs font-medium text-gray-600">Period</span>
-          <select name="days" defaultValue={String(days)} className="input">
-            {TREND_DAYS.map((d) => <option key={d} value={d}>{d === 1 ? "Last 24 hours" : `Last ${d} days`}</option>)}
-          </select>
-        </label>
-        <button className="btn-secondary sm:col-span-4">Show</button>
+        <button className="btn-secondary sm:col-span-3">Show</button>
       </form>
+      <PeriodPicker preset={period.preset} from={period.from} to={period.to} today={lagosDate(new Date())}
+        keep={{ field: field?.id, asset: asset?.id }} />
+      <p className="text-sm text-gray-500">{period.label}</p>
 
       {field && p && (
         <div className="card space-y-3">
@@ -78,7 +78,7 @@ export default async function TrendPage({ params, searchParams }: { params: Prom
             </div>
             <a href={`/registers/${key}/trend/csv?${q}`} className="btn-secondary text-sm">Download CSV (Excel)</a>
           </div>
-          {points.some((d) => d.isDemo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO data</p>}
+          {points.some((d) => d.isDemo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO Data</p>}
 
           <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
             <div><div className="text-xs text-gray-500">Readings</div><b>{points.length}</b></div>

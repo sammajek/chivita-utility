@@ -34,7 +34,7 @@ export default async function ActionTracker({ searchParams }: { searchParams: Pr
       </div>
       <div className="flex flex-wrap gap-2 text-sm">
         <Link href={`/meetings/actions?${new URLSearchParams(sp.show ? { show: sp.show } : {})}`} className={`tab ${!sp.mine ? "tab-on" : ""}`}>Everyone</Link>
-        <Link href={link({ mine: "1" })} className={`tab ${sp.mine ? "tab-on" : ""}`}>My actions</Link>
+        <Link href={link({ mine: "1" })} className={`tab ${sp.mine ? "tab-on" : ""}`}>My Actions</Link>
         <Link href={`/meetings/actions?${new URLSearchParams(sp.mine ? { mine: "1" } : {})}`} className={`tab ${sp.show !== "all" ? "tab-on" : ""}`}>Open</Link>
         <Link href={link({ show: "all" })} className={`tab ${sp.show === "all" ? "tab-on" : ""}`}>All</Link>
       </div>

@@ -45,11 +45,11 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
           <h1 className="page-title">Equipment Inventory</h1>
           <p className="page-sub">All Utility equipment with PM code, PM schedule and specifications. Tap a machine to change its state, log running-hours services or add photos.</p>
         </div>
-        <div className="flex gap-2"><a href={`/equipment/csv${qs({}).slice(10)}`} className="btn-secondary btn-sm">Download CSV</a><Link href="/equipment/labels" className="btn-secondary btn-sm">QR labels</Link></div>
+        <div className="flex gap-2"><a href={`/equipment/csv${qs({}).slice(10)}`} className="btn-secondary btn-sm">Download CSV</a><Link href="/equipment/labels" className="btn-secondary btn-sm">QR Labels</Link></div>
       </div>
       <form className="flex flex-wrap gap-2">
         <input name="q" defaultValue={sp.q} placeholder="Search code, name, make, PM code" className="input max-w-xs py-2" />
-        <select name="area" defaultValue={sp.area ?? ""} className="input max-w-[10rem] py-2"><option value="">Both areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
+        <select name="area" defaultValue={sp.area ?? ""} className="input max-w-[10rem] py-2"><option value="">Both Areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
         <button className="btn-secondary min-h-10">Filter</button>
       </form>
       <div className="flex flex-wrap gap-2 text-sm">
@@ -67,8 +67,8 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
               {/* same column widths in every category table, so they line up down the page */}
               <colgroup><col className="w-24" /><col /><col className="w-14" /><col className="w-36" /><col className="w-24" /><col className="w-28" /><col className="w-36" /><col className="w-44" /></colgroup>
               <thead>
-                <tr><th className="p-2">Code</th><th className="p-2">Name</th><th className="p-2">Area</th><th className="p-2">Make / model</th>
-                  <th className="p-2">Capacity</th><th className="p-2">PM code</th><th className="p-2">PM schedule (S/N)</th><th className="p-2">State</th></tr>
+                <tr><th className="p-2">Code</th><th className="p-2">Name</th><th className="p-2">Area</th><th className="p-2">Make / Model</th>
+                  <th className="p-2">Capacity</th><th className="p-2">PM Code</th><th className="p-2">PM Schedule (S/N)</th><th className="p-2">State</th></tr>
               </thead>
               <tbody>
                 {list.map((a) => {

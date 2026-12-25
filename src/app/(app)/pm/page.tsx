@@ -48,13 +48,13 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
       ))}
       <Link href={href({ view: "schedule" })}
         className={`tab ${view === "schedule" ? "tab-on" : ""}`}>
-        Schedule &amp; adherence
+        Schedule &amp; Adherence
       </Link>
       <Link href={`/pm/report?freq=${freq}${area ? `&area=${area}` : ""}`}
         className="tab">
         Report
       </Link>
-      <Link href="/pm/adhoc" className="tab">Ad-hoc tasks</Link>
+      <Link href="/pm/adhoc" className="tab">Ad-hoc Tasks</Link>
     </div>
   );
   const areaPicker = (
@@ -97,13 +97,13 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
       {tabs}
       <div className="card flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Link href={href({ date: prev })} className="btn-secondary px-3 py-2 text-sm" aria-label="Previous period">←</Link>
+          <Link href={href({ date: prev })} className="btn-secondary px-3 py-2 text-sm" aria-label="Previous Period">←</Link>
           <div className="text-center">
             <div className="font-semibold">{pmPeriodLabel(freq, period)}</div>
             <div className="text-xs text-gray-500">{ended ? "Period ended" : "Current period"}</div>
           </div>
           {next <= today ? (
-            <Link href={href({ date: next })} className="btn-secondary px-3 py-2 text-sm" aria-label="Next period">→</Link>
+            <Link href={href({ date: next })} className="btn-secondary px-3 py-2 text-sm" aria-label="Next Period">→</Link>
           ) : (
             <span className="px-3 py-2 text-sm text-gray-300">→</span>
           )}
@@ -118,13 +118,13 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
         <StatTile label={`${RESULT_LABEL.pending.code} Pending`} value={String(count("pending"))} tone={count("pending") ? "warn" : "default"} />
         <StatTile label={`${RESULT_LABEL.not_done.code} Skipped`} value={String(count("not_done"))} tone={count("not_done") ? "warn" : "default"} />
       </div>
-      {completions.some((c) => c.is_demo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO data</p>}
+      {completions.some((c) => c.is_demo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO Data</p>}
 
       <Affirmations freq={freq} period={period} areas={area ? [area] : ["U1", "U2"]} canAffirm={isEngineer && profile.active}
         canWithdraw={can(profile, "manager_tasks")} tasks={tasks} completions={completions} />
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Link href={href({ mine: "" })} className={`tab ${!sp.mine ? "tab-on" : ""}`}>All tasks</Link>
+        <Link href={href({ mine: "" })} className={`tab ${!sp.mine ? "tab-on" : ""}`}>All Tasks</Link>
         <Link href={href({ mine: "1" })} className={`tab ${sp.mine ? "tab-on" : ""}`}>My tasks ({allTasks.filter((t) => t.assigned_to === profile.id).length})</Link>
         <span className="text-xs text-gray-500">{allTasks.filter((t) => !t.assigned_to).length} of {allTasks.length} {FREQ_LABEL[freq].toLowerCase()} tasks not assigned</span>
       </div>
@@ -135,7 +135,7 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
           <p className="mt-1 text-xs text-gray-500">The person assigned does the maintenance and records it; nobody else can record an assigned task (reassign it if someone else does the job). They get a notice in their Inbox.</p>
           <ActionForm action={assignPm} submit="Assign selected" className="mt-2 space-y-2">
             <select name="assignee" className="input max-w-sm py-2" defaultValue="">
-              <option value="">Not assigned (anyone can record)</option>
+              <option value="">Not Assigned (Anyone Can Record)</option>
               {people.map((p) => <option key={p.id} value={p.id}>{p.full_name} ({p.role.replace("_", " ")})</option>)}
             </select>
             <div className="max-h-80 divide-y overflow-y-auto rounded-lg border border-gray-200">
@@ -199,7 +199,7 @@ async function Affirmations({ freq, period, areas, canAffirm, canWithdraw, tasks
         return (
           <div key={ar} className={`card space-y-2 ${a ? "border-green-300" : ""}`}>
             <div className="flex items-center justify-between"><b>PM affirmation · {ar === "U1" ? "Utility 1" : "Utility 2"}</b>
-              {a ? <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-ok">Affirmed</span> : <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-warn">Not affirmed</span>}</div>
+              {a ? <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-ok">Affirmed</span> : <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-warn">Not Affirmed</span>}</div>
             {a ? (
               <>
                 <p className="text-sm">By <b>{names.get(a.recorded_by_id) ?? "—"}</b> on {formatLagos(a.recorded_at)}: {a.done_ok}/{a.total_tasks} √ no issue, {a.done_not_ok} X issue found, {a.not_done} pending or skipped, {a.not_recorded} not recorded.</p>
@@ -283,7 +283,7 @@ async function Schedule({ today, area, header, tabs, areaPicker }: {
         <h2 className="mb-2 font-semibold">Equipment PM: Last Done and Next Due</h2>
         <table className="data-table w-full min-w-[640px] text-sm">
           <thead>
-            <tr><th>Equipment</th><th>Frequency</th><th>Last done</th><th>Next due by</th><th></th></tr>
+            <tr><th>Equipment</th><th>Frequency</th><th>Last Done</th><th>Next Due by</th><th></th></tr>
           </thead>
           <tbody>
             {rows.map(({ t, last, lastResult, nextDue, overdue }) => (
@@ -320,7 +320,7 @@ async function SpotChecks({ profileId }: { profileId: string }) {
   const open = rows.filter((r) => !r.result);
   return (
     <section className="card space-y-3">
-      <h2 className="section-title">PM Spot-Checks {open.length > 0 && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-warn">{open.length} to check</span>}</h2>
+      <h2 className="section-title">PM Spot-Checks {open.length > 0 && <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-warn">{open.length} to Check</span>}</h2>
       <p className="text-xs text-gray-500">Each week a few PMs marked “Completed – no issue found” are picked at random. Go to the machine and check the work. “Not satisfactory” reopens the PM and raises a follow-up.</p>
       <ul className="divide-y">
         {rows.map((r) => {
@@ -336,7 +336,7 @@ async function SpotChecks({ profileId }: { profileId: string }) {
                 <ActionForm action={checkSpot} submit="Save check" className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="id" value={r.id} />
                   <select name="result" className="input w-auto py-2" required defaultValue="">
-                    <option value="" disabled>Result…</option><option value="confirmed">Confirmed on site</option><option value="not_satisfactory">Not satisfactory</option>
+                    <option value="" disabled>Result…</option><option value="confirmed">Confirmed on Site</option><option value="not_satisfactory">Not Satisfactory</option>
                   </select>
                   <input name="note" className="input max-w-md py-2" placeholder="Note (required if not satisfactory)" />
                 </ActionForm>

@@ -39,6 +39,25 @@ export default async function HandoverView({ params }: { params: Promise<{ id: s
   const names = await namesFor([h.recorded_by_id, h.received_by, h.manager_by, ...team, ...notes.map((n) => n.recorded_by_id)]);
   const c = h.content;
   const cell = (v: string | undefined) => (v && v.trim() ? v : "—");
+  // pH meter photos taken with the handover (signed links, 12 h)
+  const phIds = [c.wtp?.ph_raw_photo, c.wtp?.ph_treated_photo].filter((x): x is string => !!x);
+  const { data: phRows } = phIds.length ? await supabase.from("handover_photos").select("id, path").in("id", phIds) : { data: [] };
+  const phUrl = new Map<string, string>();
+  for (const r of (phRows ?? []) as { id: string; path: string }[]) {
+    const { data: sg } = await supabase.storage.from("evidence").createSignedUrl(r.path, 12 * 3600);
+    if (sg?.signedUrl) phUrl.set(r.id, sg.signedUrl);
+  }
+  const ph = (k: "ph_raw" | "ph_treated") => {
+    const photo = c.wtp?.[`${k}_photo`], src = c.wtp?.[`${k}_source`], url = photo ? phUrl.get(photo) : undefined;
+    return (
+      <>
+        {cell(c.wtp?.[k])}
+        {src && <span className={`ml-1 rounded px-1 text-[10px] font-semibold ${src === "ocr" ? "bg-green-100 text-ok" : "bg-amber-100 text-warn"}`}>{src === "ocr" ? "read from photo" : "typed, photo attached"}</span>}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {url && <a href={url} target="_blank" rel="noreferrer" className="mt-1 block"><img src={url} alt={`pH meter photo (${k === "ph_raw" ? "raw" : "treated"} water)`} className="max-h-32 rounded border border-gray-200" /></a>}
+      </>
+    );
+  };
   const pctCell = (v: string | undefined) => (v && v.trim() ? (v.includes("%") ? v : `${v.trim()} %`) : "—");
   const canAck = onNextShift && !acks.some((a) => a.recorded_by_id === profile.id);
   const canSign = !h.manager_at && can(profile, "shift_manager_tasks");
@@ -59,7 +78,7 @@ export default async function HandoverView({ params }: { params: Promise<{ id: s
 
         <div className="table-wrap">
           <table className="data-table">
-            <thead><tr><th className="w-40">Equipment</th><th>Running</th><th>Standby</th><th>Maintenance / faults</th></tr></thead>
+            <thead><tr><th className="w-40">Equipment</th><th>Running</th><th>Standby</th><th>Maintenance / Faults</th></tr></thead>
             <tbody>
               {HANDOVER_GROUPS.map((g) => (
                 <tr key={g.key}>
@@ -84,8 +103,8 @@ export default async function HandoverView({ params }: { params: Promise<{ id: s
               <div><dt className="text-xs text-gray-500">No. of raw water pumps running</dt><dd>{cell(c.wtp?.raw_count)}</dd></div>
               <div><dt className="text-xs text-gray-500">No. of treated water pumps running</dt><dd>{cell(c.wtp?.treated_count)}</dd></div>
               <div><dt className="text-xs text-gray-500">Standby</dt><dd>{cell(c.wtp?.standby)}</dd></div>
-              <div><dt className="text-xs text-gray-500">pH – raw water</dt><dd>{cell(c.wtp?.ph_raw)}</dd></div>
-              <div><dt className="text-xs text-gray-500">pH – treated water</dt><dd>{cell(c.wtp?.ph_treated)}</dd></div>
+              <div><dt className="text-xs text-gray-500">pH – raw water</dt><dd>{ph("ph_raw")}</dd></div>
+              <div><dt className="text-xs text-gray-500">pH – treated water</dt><dd>{ph("ph_treated")}</dd></div>
             </>) : (<>
               <div><dt className="text-xs text-gray-500">Raw water pump running</dt><dd>{cell(c.wtp?.raw_running)}</dd></div>
               <div><dt className="text-xs text-gray-500">Treated water pump running</dt><dd>{cell(c.wtp?.treated_running)}</dd></div>

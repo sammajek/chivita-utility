@@ -93,17 +93,20 @@ export async function loadDashboard(from: Date, to: Date, area: string | null): 
   const dayAgo = Date.now() - 86_400_000;
   const early24h = allFlags.filter((f) => f.kind === "reading_early" && new Date(f.raised_at).getTime() > dayAgo).length;
   // open flags only (early-entry flags are included above even when resolved, for the 24 h count)
-  const { data: openRows } = await supabase.from("flags").select("severity, kind, is_demo").is("resolved_at", null);
-  const flagRows = (openRows ?? []) as { severity: string; kind: string; is_demo: boolean }[];
+  // exact counts: a plain select stops at 1000 rows
+  const openQ = () => supabase.from("flags").select("id", { count: "exact", head: true }).is("resolved_at", null);
+  const [allOpen, critOpen, missOpen, demoOpen] = await Promise.all([
+    openQ(), openQ().eq("severity", "critical"), openQ().eq("kind", "reading_missing"), openQ().eq("is_demo", true),
+  ]);
   return {
     compliance: { due: dueSlots.length, filled, pct: dueSlots.length ? (filled / dueSlots.length) * 100 : null },
-    openFlags: flagRows.length,
-    criticalFlags: flagRows.filter((f) => f.severity === "critical").length,
+    openFlags: allOpen.count ?? 0,
+    criticalFlags: critOpen.count ?? 0,
     openDowntime: events.filter((e) => e.status !== "Closed").length,
     onDuty: ((duty.data ?? []) as unknown as { areas: string[]; profile: { full_name: string } | null }[]).map((d) => ({ name: d.profile?.full_name ?? "", areas: d.areas })),
     outOfSpec24h: oos.count ?? 0,
     early24h,
-    missingOpen: flagRows.filter((f) => f.kind === "reading_missing").length,
+    missingOpen: missOpen.count ?? 0,
     kpis,
     fleet: {
       events: unplanned.length,
@@ -118,6 +121,6 @@ export async function loadDashboard(from: Date, to: Date, area: string | null): 
     },
     pareto: group((e) => e.failure_mode).sort((a, b) => b.hours - a.hours).slice(0, 10),
     trend: group((e) => weekOf(e.start_at)).sort((a, b) => a.label.localeCompare(b.label)),
-    hasDemo: events.some((e) => e.is_demo) || flagRows.some((f) => f.is_demo),
+    hasDemo: events.some((e) => e.is_demo) || (demoOpen.count ?? 0) > 0,
   };
 }

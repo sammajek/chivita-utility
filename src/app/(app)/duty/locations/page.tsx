@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { can, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatLagos } from "@/lib/time";
+import { addDays, formatLagos, lagosDate, lagosInstant } from "@/lib/time";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { periodParams, resolvePeriod } from "@/lib/period";
 import { IssueCode, LocationForm } from "./LocationForms";
 
 export const dynamic = "force-dynamic";
@@ -12,15 +14,41 @@ const ST: Record<string, { t: string; c: string }> = {
 };
 
 /** Duty check-in locations: QR labels on site, GPS position and radius, and the latest scans. */
-export default async function DutyLocations() {
+const PURPOSE: Record<string, string> = { check_in: "Arrived", check_out: "Left", presence: "Presence", shift_check_in: "Shift check-in" };
+
+export default async function DutyLocations({ searchParams }: { searchParams: Promise<{ period?: string; from?: string; to?: string; who?: string }> }) {
   const profile = await requireProfile();
+  const sp = await searchParams;
+  const today = lagosDate(new Date());
+  const per = resolvePeriod(sp, today, "last_7_days");
   const supabase = await createClient();
+  let sq = supabase.from("duty_scans").select("id, profile_id, purpose, scanned_at, gps_status, distance_m, accuracy_m, clock_skew_s, location:duty_locations(name), person:profiles(full_name, work_pattern)")
+    .gte("scanned_at", lagosInstant(per.from, 0).toISOString()).lt("scanned_at", lagosInstant(addDays(per.to, 1), 0).toISOString())
+    .order("scanned_at", { ascending: false }).limit(5000);
+  if (sp.who) sq = sq.eq("profile_id", sp.who);
   const [{ data: locs }, { data: scans }] = await Promise.all([
     supabase.from("duty_locations").select("id, name, area, lat, lng, radius_m, code_issued_at, active").order("area").order("name"),
-    supabase.from("duty_scans").select("id, scanned_at, gps_status, distance_m, accuracy_m, clock_skew_s, location:duty_locations(name), person:profiles(full_name)").order("scanned_at", { ascending: false }).limit(60),
+    sq,
   ]);
+  const { data: hrs } = await supabase.from("app_settings").select("key, value").in("key", ["office_start_hour", "office_scan_grace_min"]);
+  const setting = (k: string, d: number) => Number((hrs ?? []).find((h) => h.key === k)?.value ?? d);
+  const lateAfterMin = setting("office_start_hour", 8) * 60 + setting("office_scan_grace_min", 30);
   const locations = (locs ?? []) as { id: string; name: string; area: string; lat: number | null; lng: number | null; radius_m: number; code_issued_at: string | null; active: boolean }[];
-  const rows = (scans ?? []) as unknown as { id: string; scanned_at: string; gps_status: string; distance_m: number | null; accuracy_m: number | null; clock_skew_s: number | null; location: { name: string }; person: { full_name: string } }[];
+  const rows = (scans ?? []) as unknown as { id: string; profile_id: string; purpose: string; scanned_at: string; gps_status: string; distance_m: number | null; accuracy_m: number | null; clock_skew_s: number | null; location: { name: string }; person: { full_name: string; work_pattern: string } }[];
+  // per person: days checked in, late office arrivals, doubtful scans
+  const minOfDay = (iso: string) => { const t = formatLagos(iso).slice(-5); return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); };
+  const summary = [...rows.reduce((m, r) => {
+    const x = m.get(r.profile_id) ?? { name: r.person.full_name, office: r.person.work_pattern === "office", days: new Set<string>(), late: 0, doubtful: 0, scans: 0 };
+    x.scans++;
+    if (r.gps_status !== "inside" && r.gps_status !== "no_site_position") x.doubtful++;
+    if (r.purpose === "check_in" || r.purpose === "shift_check_in") {
+      const day = lagosDate(new Date(r.scanned_at));
+      if (!x.days.has(day)) { x.days.add(day); if (r.purpose === "check_in" && minOfDay(r.scanned_at) > lateAfterMin) x.late++; }
+    }
+    return m.set(r.profile_id, x);
+  }, new Map<string, { name: string; office: boolean; days: Set<string>; late: number; doubtful: number; scans: number }>()).entries()]
+    .sort((a, b) => a[1].name.localeCompare(b[1].name));
+  const exportQs = new URLSearchParams({ ...periodParams(per), ...(sp.who ? { who: sp.who } : {}) });
   const isAdmin = can(profile, "manager_tasks");
   const canIssue = can(profile, "shift_manager_tasks");
 
@@ -28,16 +56,16 @@ export default async function DutyLocations() {
     <div className="space-y-4">
       <div>
         <p className="no-print text-sm"><Link href="/duty" className="text-brand">← On Duty</Link></p>
-        <h1 className="page-title">Check-in Locations</h1>
-        <p className="page-sub">QR labels fixed on site. Scanning one records who, where and when, with the phone’s GPS position.</p>
+        <h1 className="page-title">Check-In Locations &amp; Attendance</h1>
+        <p className="page-sub">QR labels fixed on site are the only way to check in. Scanning one records who, where and when, with the phone’s GPS position.</p>
       </div>
       <details className="no-print card text-sm">
-        <summary className="cursor-pointer font-semibold">How forging is caught</summary>
+        <summary className="cursor-pointer font-semibold">How Forging Is Caught</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-gray-700">
           <li>The time is the server’s, not the phone’s; a phone clock that was changed is noted.</li>
           <li>Each scan carries the phone’s GPS position: a photo of the label scanned elsewhere shows as <b>Outside location</b> and raises a flag.</li>
           <li>Scans without GPS or with poor accuracy are flagged too, so turning location off does not hide it.</li>
-          <li>Shift workers who check in but never scan at site within 60 minutes are flagged.</li>
+          <li>Shift workers whose scan was not at the location get a “not scanned at site” flag after 60 minutes; office-hours staff without an arrival scan 30 minutes after office start are flagged.</li>
           <li>Issue a new code at any time; old printouts (or photos of them) stop working.</li>
           <li>Limit: a fake-GPS app can fool the position. Reissuing codes, spot checks and the scan log make repeated abuse visible.</li>
         </ul>
@@ -59,16 +87,43 @@ export default async function DutyLocations() {
         </details>
       )}
 
-      <section className="no-print card">
-        <h2 className="mb-2 font-semibold">Latest Scans</h2>
-        {rows.length === 0 ? <p className="text-sm text-gray-500">No scans yet.</p> : (
+      <PeriodPicker preset={per.preset} from={per.from} to={per.to} today={today} keep={{ who: sp.who }} />
+      <section className="card">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Attendance · {per.label}</h2>
+          <span className="flex gap-2">{sp.who && <Link href={`/duty/locations?${new URLSearchParams(periodParams(per))}`} className="btn-secondary btn-sm">Everyone</Link>}
+            <a href={`/duty/locations/csv?${exportQs}`} className="btn-secondary btn-sm">Download CSV (Excel)</a></span>
+        </div>
+        {summary.length === 0 ? <p className="text-sm text-gray-500">No scans in this period.</p> : (
           <div className="table-wrap">
             <table className="data-table text-sm">
-              <thead><tr><th>Time (server)</th><th>Person</th><th>Location</th><th>Check</th><th className="num">Distance</th><th className="num">GPS accuracy</th></tr></thead>
+              <thead><tr><th>Person</th><th>Pattern</th><th className="num">Days Checked In</th><th className="num">Late Arrivals</th><th className="num">Doubtful Scans</th><th className="num">All Scans</th></tr></thead>
+              <tbody>{summary.map(([id, x]) => (
+                <tr key={id}>
+                  <td><Link href={`/duty/locations?${new URLSearchParams({ ...periodParams(per), who: id })}`} className="text-brand">{x.name}</Link></td>
+                  <td>{x.office ? "Office hours" : "Shift"}</td>
+                  <td className="num">{x.days.size}</td>
+                  <td className={`num ${x.late ? "text-warn" : ""}`}>{x.office ? x.late : "–"}</td>
+                  <td className={`num ${x.doubtful ? "text-crit" : ""}`}>{x.doubtful}</td>
+                  <td className="num">{x.scans}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
+        <p className="mt-2 text-xs text-gray-500">Late arrival = office-hours arrival scan after {String(Math.floor(lateAfterMin / 60)).padStart(2, "0")}:{String(lateAfterMin % 60).padStart(2, "0")}. Shift check-ins are tracked by the “nobody checked in” flag.</p>
+      </section>
+
+      <section className="card">
+        <h2 className="mb-2 font-semibold">Scans ({rows.length})</h2>
+        {rows.length === 0 ? <p className="text-sm text-gray-500">No scans in this period.</p> : (
+          <div className="table-wrap">
+            <table className="data-table text-sm">
+              <thead><tr><th>Time (Server)</th><th>Person</th><th>Scan</th><th>Location</th><th>GPS Check</th><th className="num">Distance</th><th className="num">GPS Accuracy</th></tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.id}>
                   <td className="whitespace-nowrap">{formatLagos(r.scanned_at)}{r.clock_skew_s !== null && Math.abs(r.clock_skew_s) > 600 ? <span className="ml-1 text-xs text-warn">phone clock {Math.round(r.clock_skew_s / 60)} min off</span> : null}</td>
-                  <td>{r.person.full_name}</td><td>{r.location.name}</td>
+                  <td>{r.person.full_name}</td><td>{PURPOSE[r.purpose] ?? r.purpose}</td><td>{r.location.name}</td>
                   <td><span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-xs ${ST[r.gps_status]?.c}`}>{ST[r.gps_status]?.t ?? r.gps_status}</span></td>
                   <td className="num">{r.distance_m !== null ? `${Math.round(r.distance_m)} m` : "–"}</td>
                   <td className="num">{r.accuracy_m !== null ? `±${Math.round(r.accuracy_m)} m` : "–"}</td>

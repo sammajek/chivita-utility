@@ -75,8 +75,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile label="Awaiting PO" value={String(counts.awaitingPo)} tone={counts.awaitingPo ? "warn" : "default"} />
-        <StatTile label="Jobs in progress" value={String(counts.inProgress)} />
-        <StatTile label="Awaiting JCC / payment" value={String(counts.awaitingClose)} />
+        <StatTile label="Jobs in Progress" value={String(counts.inProgress)} />
+        <StatTile label="Awaiting JCC / Payment" value={String(counts.awaitingClose)} />
         <StatTile label={`PO value ${year}`} value={ngn(poThisYear)} />
       </div>
 
@@ -89,7 +89,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         <form className="flex gap-2" action="/jobs">
           <input type="hidden" name="tab" value={tab} />
           <select name="show" defaultValue={show} className="input w-auto py-2">
-            <option value="open">Open only</option><option value="all">All</option>
+            <option value="open">Open Only</option><option value="all">All</option>
           </select>
           <input name="q" defaultValue={sp.q} placeholder="Search" className="input w-40 py-2" />
           <button className="btn-secondary btn-sm">Go</button>
@@ -99,7 +99,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       {tab === "jobs" ? (
         <div className="space-y-3">
           <GridList cols="minmax(0,2.4fr) 6.5rem minmax(0,1.2fr) minmax(0,1.2fr) 8rem minmax(0,1fr)"
-            head={[{ label: "Job" }, { label: "Requested" }, { label: "CS / BRK no." }, { label: "PO / vendor" }, { label: "Status" }, { label: "Stage" }]}>
+            head={[{ label: "Job" }, { label: "Requested" }, { label: "CS / BRK no." }, { label: "PO / Vendor" }, { label: "Status" }, { label: "Stage" }]}>
             {shownJobs.map((j) => (
               <GridRow key={j.id} cells={[
                 { content: <b className="font-medium">{j.description}</b> },
@@ -124,7 +124,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       ) : (
         <div className="space-y-3">
           <GridList cols="minmax(0,2.4fr) 6.5rem minmax(0,1fr) minmax(0,1.4fr) 8rem"
-            head={[{ label: "Items" }, { label: "Ordered" }, { label: "MRS no." }, { label: "PO / vendor" }, { label: "Status" }]}>
+            head={[{ label: "Items" }, { label: "Ordered" }, { label: "MRS no." }, { label: "PO / Vendor" }, { label: "Status" }]}>
             {shownOrders.map((o) => (
               <GridRow key={o.id} cells={[
                 { content: <b className="whitespace-pre-line font-medium">{o.items}</b> },
@@ -160,19 +160,19 @@ function JobForm({ job }: { job?: Job }) {
       <ActionForm action={saveJob} submit={job ? "Save changes" : "Add job request"} className="grid gap-2 sm:grid-cols-3">
         {job && <input type="hidden" name="id" value={job.id} />}
         <Field label="Date"><input type="date" name="request_date" defaultValue={job?.request_date ?? ""} className="input" /></Field>
-        <Field label="CS number"><input name="cs_number" defaultValue={job?.cs_number ?? ""} className="input" /></Field>
-        <Field label="BRK number"><input name="brk_number" defaultValue={job?.brk_number ?? ""} className="input" /></Field>
-        <div className="sm:col-span-3"><Field label="Job description"><textarea name="description" required rows={2} defaultValue={job?.description ?? ""} className="input" /></Field></div>
+        <Field label="CS Number"><input name="cs_number" defaultValue={job?.cs_number ?? ""} className="input" /></Field>
+        <Field label="BRK Number"><input name="brk_number" defaultValue={job?.brk_number ?? ""} className="input" /></Field>
+        <div className="sm:col-span-3"><Field label="Job Description"><textarea name="description" required rows={2} defaultValue={job?.description ?? ""} className="input" /></Field></div>
         <Field label="Status"><select name="status" defaultValue={job?.status ?? "Pending"} className="input">{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>
-        <Field label="PO number"><input name="po_number" defaultValue={job?.po_number ?? ""} className="input" /></Field>
-        <Field label="PO value (NGN)"><input name="po_value_ngn" inputMode="decimal" defaultValue={job?.po_value_ngn ?? ""} className="input" /></Field>
+        <Field label="PO Number"><input name="po_number" defaultValue={job?.po_number ?? ""} className="input" /></Field>
+        <Field label="PO Value (NGN)"><input name="po_value_ngn" inputMode="decimal" defaultValue={job?.po_value_ngn ?? ""} className="input" /></Field>
         <Field label="Vendor"><input name="vendor" defaultValue={job?.vendor ?? ""} className="input" /></Field>
-        <Field label="Job execution"><select name="execution" defaultValue={job?.execution ?? ""} className="input"><option value="">—</option>{EXECUTION.map((s) => <option key={s}>{s}</option>)}</select></Field>
+        <Field label="Job Execution"><select name="execution" defaultValue={job?.execution ?? ""} className="input"><option value="">—</option>{EXECUTION.map((s) => <option key={s}>{s}</option>)}</select></Field>
         <div className="flex items-end gap-4 pb-3 text-sm">
           <label className="flex items-center gap-1"><input type="checkbox" name="jcc_completed" defaultChecked={job?.jcc_completed} className="h-5 w-5" /> JCC done</label>
           <label className="flex items-center gap-1"><input type="checkbox" name="payment_completed" defaultChecked={job?.payment_completed} className="h-5 w-5" /> Paid</label>
         </div>
-        <div className="sm:col-span-3"><Field label="Remarks / vendors in BRK"><input name="remarks" defaultValue={job?.remarks ?? ""} className="input" /></Field></div>
+        <div className="sm:col-span-3"><Field label="Remarks / Vendors in BRK"><input name="remarks" defaultValue={job?.remarks ?? ""} className="input" /></Field></div>
       </ActionForm>
       {job && (
         <ActionForm action={voidJobRecord} submit="Void" className="flex flex-wrap items-center gap-2 text-sm">
@@ -190,12 +190,12 @@ function OrderForm({ order }: { order?: Order }) {
       <ActionForm action={saveOrder} submit={order ? "Save changes" : "Add item order"} className="grid gap-2 sm:grid-cols-3">
         {order && <input type="hidden" name="id" value={order.id} />}
         <Field label="Date"><input type="date" name="order_date" defaultValue={order?.order_date ?? ""} className="input" /></Field>
-        <Field label="MRS number"><input name="mrs_number" defaultValue={order?.mrs_number ?? ""} className="input" /></Field>
-        <Field label="PRN number"><input name="prn_number" defaultValue={order?.prn_number ?? ""} className="input" /></Field>
+        <Field label="MRS Number"><input name="mrs_number" defaultValue={order?.mrs_number ?? ""} className="input" /></Field>
+        <Field label="PRN Number"><input name="prn_number" defaultValue={order?.prn_number ?? ""} className="input" /></Field>
         <div className="sm:col-span-3"><Field label="Items"><textarea name="items" required rows={3} defaultValue={order?.items ?? ""} className="input" /></Field></div>
         <Field label="Status"><select name="status" defaultValue={order?.status ?? "Pending"} className="input">{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>
-        <Field label="PO number"><input name="po_number" defaultValue={order?.po_number ?? ""} className="input" /></Field>
-        <Field label="PO value (NGN)"><input name="po_value_ngn" inputMode="decimal" defaultValue={order?.po_value_ngn ?? ""} className="input" /></Field>
+        <Field label="PO Number"><input name="po_number" defaultValue={order?.po_number ?? ""} className="input" /></Field>
+        <Field label="PO Value (NGN)"><input name="po_value_ngn" inputMode="decimal" defaultValue={order?.po_value_ngn ?? ""} className="input" /></Field>
         <Field label="Vendor"><input name="vendor" defaultValue={order?.vendor ?? ""} className="input" /></Field>
         <Field label="Received on"><input type="date" name="received_date" defaultValue={order?.received_date ?? ""} className="input" /></Field>
         <Field label="Remarks"><input name="remarks" defaultValue={order?.remarks ?? ""} className="input" /></Field>

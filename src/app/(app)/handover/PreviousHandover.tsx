@@ -25,7 +25,7 @@ export async function PreviousHandover({ profileId }: { profileId: string }) {
         <b>Handover from the previous shift</b> ({SHIFT_LABELS[prev.shift]} · {prev.shiftDate}, written by {names.get(h.recorded_by_id) ?? "—"})
         {h.received_at ? " — already acknowledged by a team-mate; you can acknowledge too." : " is waiting for your acknowledgement."}
       </span>
-      <Link href={`/handover/${h.id}`} className="btn-primary btn-sm">Read &amp; acknowledge</Link>
+      <Link href={`/handover/${h.id}`} className="btn-primary btn-sm">Read &amp; Acknowledge</Link>
     </div>
   );
 }

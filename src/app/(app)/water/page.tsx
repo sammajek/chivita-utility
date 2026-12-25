@@ -52,23 +52,23 @@ export default async function WaterPage({ searchParams }: { searchParams: Promis
         <p className="page-sub">Process water sampling plan · CHICQARG24 · results judged against specification and alert limit</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="In spec (30 days)" value={judged.length ? `${Math.round((inSpec / judged.length) * 1000) / 10}%` : "–"} sub={`${inSpec} of ${judged.length} results`} tone="ok" />
+        <StatTile label="In Spec (30 Days)" value={judged.length ? `${Math.round((inSpec / judged.length) * 1000) / 10}%` : "–"} sub={`${inSpec} of ${judged.length} results`} tone="ok" />
         <StatTile label="Alerts" value={String(alerts)} tone={alerts ? "warn" : "default"} />
-        <StatTile label="Out of spec" value={String(actions)} tone={actions ? "crit" : "default"} />
-        <StatTile label="Sampling points" value={String(points.length)} />
+        <StatTile label="Out of Spec" value={String(actions)} tone={actions ? "crit" : "default"} />
+        <StatTile label="Sampling Points" value={String(points.length)} />
       </div>
 
       <form className="card grid gap-3 sm:grid-cols-3" action="/water">
-        <label className="block sm:col-span-2"><span className="text-xs font-medium text-gray-600">Sampling point</span>
+        <label className="block sm:col-span-2"><span className="text-xs font-medium text-gray-600">Sampling Point</span>
           <select name="point" defaultValue={point} className="input">
             {points.map(([p, s]) => <option key={p} value={p}>{s} · {p}</option>)}
           </select>
         </label>
-        <label className="block"><span className="text-xs font-medium text-gray-600">Sample date</span>
+        <label className="block"><span className="text-xs font-medium text-gray-600">Sample Date</span>
           <input type="date" name="date" max={today} defaultValue={date} className="input" /></label>
         <button className="btn-secondary sm:col-span-3">Show</button>
       </form>
-      {results.some((r) => r.is_demo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO data</p>}
+      {results.some((r) => r.is_demo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO Data</p>}
 
       <WaterForm key={`${point}-${date}`} tests={shown} existing={existing} sampledOn={date} canEnter={canEnter} />
 

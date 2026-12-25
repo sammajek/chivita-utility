@@ -98,7 +98,7 @@ export default async function RegisterEntryPage({ params, searchParams }: { para
           Trends
         </Link>
         <Link href={`/registers/${key}/sheet?date=${logDate}${assetId ? `&asset=${assetId}` : ""}`} className="btn-secondary text-sm">
-          Day sheet / print
+          Day Sheet / Print
         </Link>
         </div>
       </div>
@@ -113,7 +113,7 @@ export default async function RegisterEntryPage({ params, searchParams }: { para
           </label>
         )}
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Log date</span>
+          <span className="text-xs font-medium text-gray-600">Log Date</span>
           <input type="date" name="date" defaultValue={logDate} className="input" />
         </label>
         <label className="block">

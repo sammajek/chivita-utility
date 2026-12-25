@@ -101,7 +101,7 @@ export function LiveCheck({ sessionId, expiresAt, mode, assetCode, assetName, po
           <div className="relative overflow-hidden rounded-lg bg-black">
             <video ref={video} playsInline muted className="aspect-[4/3] w-full object-cover" />
             {!ready && (
-              <button type="button" onClick={start} className="absolute inset-0 m-auto h-14 w-48 rounded-lg bg-white text-base font-semibold text-gray-900">Open camera</button>
+              <button type="button" onClick={start} className="absolute inset-0 m-auto h-14 w-48 rounded-lg bg-white text-base font-semibold text-gray-900">Open Camera</button>
             )}
           </div>
           {camError && <p className="text-sm text-crit">{camError}</p>}
@@ -128,7 +128,7 @@ export function LiveCheck({ sessionId, expiresAt, mode, assetCode, assetName, po
       {!stage && !done && (
         <form action={action} className="card space-y-2">
           <input type="hidden" name="session" value={sessionId} />
-          <p className="text-sm font-semibold">Result of the job</p>
+          <p className="text-sm font-semibold">Result of the Job</p>
           <div className="grid grid-cols-2 gap-2">
             {([["done_ok", "√ Done, no issue", "border-green-600 bg-green-50 text-ok"], ["done_not_ok", "X Done, issue found", "border-crit bg-red-50 text-crit"]] as const).map(([v, l, cls]) => (
               <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 text-sm font-semibold ${result === v ? cls : "border-gray-200"}`}>

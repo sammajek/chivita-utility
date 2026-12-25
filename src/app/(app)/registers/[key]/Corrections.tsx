@@ -37,8 +37,8 @@ export function Corrections({ fields, existing, path, userId, isEngineer }: {
               </p>
               <div className="grid gap-2 sm:grid-cols-4">
                 <select name="mode" className="input" defaultValue="amend">
-                  <option value="amend">Correct value</option>
-                  <option value="void">Void (remove)</option>
+                  <option value="amend">Correct Value</option>
+                  <option value="void">Void (Remove)</option>
                 </select>
                 {isNum || !pr.options ? (
                   <input name="value" className="input" inputMode={isNum ? "decimal" : "text"} placeholder="New value" autoComplete="off" />

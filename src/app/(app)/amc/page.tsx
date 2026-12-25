@@ -16,8 +16,8 @@ interface Visit { id: string; contract_id: string; month: string; visit_date: st
 const CELL: Record<Exclude<AmcStatus, null>, { text: string; cls: string }> = {
   done: { text: "Done", cls: "bg-green-100 text-ok" },
   planned: { text: "Planned", cls: "bg-blue-50 text-brand" },
-  past_due: { text: "Past due", cls: "bg-red-100 text-crit font-semibold" },
-  extra: { text: "Done (unplanned)", cls: "bg-green-50 text-ok" },
+  past_due: { text: "Past Due", cls: "bg-red-100 text-crit font-semibold" },
+  extra: { text: "Done (Unplanned)", cls: "bg-green-50 text-ok" },
 };
 
 export default async function AmcPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
@@ -61,13 +61,13 @@ export default async function AmcPage({ searchParams }: { searchParams: Promise<
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="AMC completion" value={overall.pct === null ? "–" : `${overall.pct}%`} sub={`${overall.done} of ${overall.due} planned visits (months ended)`}
+        <StatTile label="AMC Completion" value={overall.pct === null ? "–" : `${overall.pct}%`} sub={`${overall.done} of ${overall.due} planned visits (months ended)`}
           tone={overall.pct !== null && overall.pct < 90 ? "warn" : "ok"} />
-        <StatTile label="Past due" value={String(pastDue)} tone={pastDue ? "crit" : "default"} />
-        <StatTile label="Visits recorded" value={String(visits.length)} />
+        <StatTile label="Past Due" value={String(pastDue)} tone={pastDue ? "crit" : "default"} />
+        <StatTile label="Visits Recorded" value={String(visits.length)} />
         <StatTile label="Contracts" value={String(contracts.length)} />
       </div>
-      {visits.some((v) => v.is_demo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO data</p>}
+      {visits.some((v) => v.is_demo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO Data</p>}
 
       <div className="card overflow-x-auto">
         <table className="data-table min-w-[900px] text-sm">
@@ -170,7 +170,7 @@ export default async function AmcPage({ searchParams }: { searchParams: Promise<
             <input name="description" className="input sm:col-span-2" placeholder="AMC description" required />
             <input name="vendor" className="input" placeholder="Vendor" required />
             <select name="area" className="input" defaultValue="">
-              <option value="">Both / factory-wide</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option>
+              <option value="">Both / Factory-Wide</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option>
             </select>
             <label className="block"><span className="text-xs text-gray-600">Contract start</span><input type="date" name="start_date" className="input" /></label>
             <label className="block"><span className="text-xs text-gray-600">Contract end</span><input type="date" name="end_date" className="input" /></label>
@@ -199,7 +199,7 @@ async function ManageContracts({ year, years, planned, visited }: { year: number
                   <input type="hidden" name="id" value={c.id} />
                   <input name="description" defaultValue={c.description} className="input sm:col-span-2" required />
                   <input name="vendor" defaultValue={c.vendor} className="input" required />
-                  <select name="area" defaultValue={c.area ?? ""} className="input"><option value="">Both / factory-wide</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
+                  <select name="area" defaultValue={c.area ?? ""} className="input"><option value="">Both / Factory-Wide</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
                   <label className="block"><span className="text-xs text-gray-600">Contract start</span><input type="date" name="start_date" defaultValue={c.start_date ?? ""} className="input" /></label>
                   <label className="block"><span className="text-xs text-gray-600">Contract end</span><input type="date" name="end_date" defaultValue={c.end_date ?? ""} className="input" /></label>
                   <input name="notes" defaultValue={c.notes ?? ""} placeholder="Notes" className="input sm:col-span-2" />

@@ -3,6 +3,7 @@ begin;
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000f1', 'dteng@test.local'), ('00000000-0000-0000-0000-0000000000f2', 'dtop@test.local');
 update public.profiles set role = 'engineer', active = true where email = 'dteng@test.local';
 update public.profiles set role = 'operator', active = true where email = 'dtop@test.local';
+update public.app_settings set value = '1' where key = 'duty_manual_checkin'; -- these tests use the on-screen fallback
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000f1', true);
 select public.check_in('{U1}');

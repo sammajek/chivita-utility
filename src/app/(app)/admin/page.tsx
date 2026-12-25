@@ -71,15 +71,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <form className="flex flex-wrap items-center gap-2" action="/admin">
           <input type="hidden" name="tab" value="audit" />
           <select name="who" defaultValue={who} className="input w-auto py-2"><option value="">Anyone</option>{[...name.entries()].map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
-          <select name="act" defaultValue={act} className="input w-auto py-2"><option value="">Any action</option><option value="insert">Created</option><option value="update">Changed</option><option value="void">Voided / deleted</option></select>
-          <select name="t" defaultValue={t} className="input w-auto py-2"><option value="">Any record type</option>{[...new Set([...tables, t].filter(Boolean))].map((x) => <option key={x} value={x}>{label(x)}</option>)}</select>
-          <input type="date" name="from" defaultValue={from} className="input w-auto py-2" aria-label="From date" />
+          <select name="act" defaultValue={act} className="input w-auto py-2"><option value="">Any Action</option><option value="insert">Created</option><option value="update">Changed</option><option value="void">Voided / Deleted</option></select>
+          <select name="t" defaultValue={t} className="input w-auto py-2"><option value="">Any Record Type</option>{[...new Set([...tables, t].filter(Boolean))].map((x) => <option key={x} value={x}>{label(x)}</option>)}</select>
+          <input type="date" name="from" defaultValue={from} className="input w-auto py-2" aria-label="From Date" />
           <input name="q" defaultValue={q} placeholder="Reason or record id" className="input w-48 py-2" />
           <button className="btn-secondary btn-sm">Filter</button>
         </form>
         <div className="table-wrap">
           <table className="data-table min-w-[900px]">
-            <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>What changed</th><th>Reason</th></tr></thead>
+            <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>What Changed</th><th>Reason</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
@@ -126,7 +126,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <form className="flex flex-wrap items-center gap-2" action="/admin">
           <input type="hidden" name="tab" value="causes" /><input type="hidden" name="type" value={type} />
           <select name="eq" defaultValue={eq} className="input w-auto py-2">
-            <option value="">All equipment</option><option value="_all">Every machine (general causes)</option>
+            <option value="">All Equipment</option><option value="_all">Every Machine (General Causes)</option>
             {catNames.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <button className="btn-secondary btn-sm">Show</button>
@@ -136,7 +136,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <summary className="cursor-pointer section-title">+ Add a Cause</summary>
           <ActionForm action={saveCause} submit="Add cause" className="mt-3 grid gap-2 sm:grid-cols-2">
             <select name="downtime_type" defaultValue={type} className="input">{((types ?? []) as { value: string }[]).map((t) => <option key={t.value}>{t.value}</option>)}</select>
-            <select name="equipment_category" defaultValue={eq && eq !== "_all" ? eq : ""} className="input"><option value="">Every machine</option>{catNames.map((c) => <option key={c}>{c}</option>)}</select>
+            <select name="equipment_category" defaultValue={eq && eq !== "_all" ? eq : ""} className="input"><option value="">Every Machine</option>{catNames.map((c) => <option key={c}>{c}</option>)}</select>
             <input name="failure_category" required minLength={3} placeholder="Failure category (e.g. Mechanical)" className="input" />
             <input name="failure_mode" required minLength={3} placeholder="Failure mode (e.g. Separator element blocked)" className="input" />
             <textarea name="issue_descriptions" rows={3} placeholder="Suggested issue descriptions, one per line (optional)" className="input sm:col-span-2" />
@@ -146,7 +146,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {list.map((c) => (
             <ActionForm key={c.id} action={saveCause} className={`card grid gap-2 sm:grid-cols-4 ${c.active ? "" : "opacity-60"}`}>
               <input type="hidden" name="id" value={c.id} /><input type="hidden" name="downtime_type" value={c.downtime_type} />
-              <select name="equipment_category" defaultValue={c.equipment_category ?? ""} className="input py-2"><option value="">Every machine</option>{catNames.map((n) => <option key={n}>{n}</option>)}</select>
+              <select name="equipment_category" defaultValue={c.equipment_category ?? ""} className="input py-2"><option value="">Every Machine</option>{catNames.map((n) => <option key={n}>{n}</option>)}</select>
               <input name="failure_category" defaultValue={c.failure_category} className="input py-2" />
               <input name="failure_mode" defaultValue={c.failure_mode} className="input py-2 sm:col-span-2" />
               <textarea name="issue_descriptions" rows={2} defaultValue={c.issue_descriptions.join("\n")} placeholder="Issue descriptions, one per line" className="input py-2 text-sm sm:col-span-3" />
@@ -214,10 +214,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <input name="surname" defaultValue={s?.surname} placeholder="Surname *" className="input py-2" required />
         <input name="band" defaultValue={s?.band ?? ""} placeholder="Band" inputMode="numeric" className="input py-2" />
         <input name="job_title" defaultValue={s?.job_title ?? ""} placeholder="Job title" className="input py-2" />
-        <select name="area" defaultValue={s?.area ?? ""} className="input py-2"><option value="">Area: both</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
+        <select name="area" defaultValue={s?.area ?? ""} className="input py-2"><option value="">Area: Both</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
         <input name="email" type="email" defaultValue={s?.email ?? ""} placeholder="Email (for login)" className="input py-2" />
         <select name="app_role" defaultValue={s?.app_role ?? ""} className="input py-2">
-          <option value="">No pre-approval</option>{ROLES.map((r) => <option key={r} value={r}>Pre-approve as {ROLE_LABELS[r]}</option>)}
+          <option value="">No Pre-Approval</option>{ROLES.map((r) => <option key={r} value={r}>Pre-Approve as {ROLE_LABELS[r]}</option>)}
         </select>
         <input name="phone" defaultValue={s?.phone ?? ""} placeholder="Phone" inputMode="tel" className="input py-2" />
         <input name="whatsapp" defaultValue={s?.whatsapp ?? ""} placeholder="WhatsApp" inputMode="tel" className="input py-2" />
@@ -279,7 +279,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <input type="hidden" name="role" value={editRole} />
             <fieldset disabled={!isAdmin} className="space-y-3">
               <div>
-                <h3 className="mb-1 text-sm font-semibold">What this role can do</h3>
+                <h3 className="mb-1 text-sm font-semibold">What This Role Can Do</h3>
                 <ul className="divide-y rounded-lg border border-gray-200">
                   {CAPABILITIES.map((c) => {
                     const locked = editRole === "admin";
@@ -296,7 +296,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {editRole === "admin" && <p className="mt-1 text-xs text-gray-500">The Admin role always keeps every right, so nobody can be locked out.</p>}
               </div>
               <div>
-                <h3 className="mb-1 text-sm font-semibold">Screens in the menu</h3>
+                <h3 className="mb-1 text-sm font-semibold">Screens in the Menu</h3>
                 <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
                   {NAV.map((n) => (
                     <label key={n.href} className="flex min-h-11 items-center gap-2 rounded border border-gray-200 px-2 text-sm">
@@ -347,7 +347,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Link href="/equipment/point-labels" className="text-brand">Print labels →</Link></p>
         <form className="flex flex-wrap gap-2">
           <input type="hidden" name="tab" value="points" />
-          <select name="eq" defaultValue={eq} className="input max-w-xs py-2"><option value="">All machines ({all.length} components)</option>{codes.map((c) => <option key={c}>{c}</option>)}</select>
+          <select name="eq" defaultValue={eq} className="input max-w-xs py-2"><option value="">All Machines ({all.length} Components)</option>{codes.map((c) => <option key={c}>{c}</option>)}</select>
           <button className="btn-secondary min-h-10">Show</button>
         </form>
         {shown.map((p) => (
@@ -358,7 +358,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <span className="ml-2 text-xs text-gray-500">{p.code_issued_at ? `label issued ${p.code_issued_at.slice(0, 10)}` : "no label yet"}</span></div>
               <input name="name" defaultValue={p.name} className="input py-2 sm:col-span-2" required minLength={3} />
               <select name="photo_mode" defaultValue={p.photo_mode} className="input py-2">
-                <option value="before_after">Before + after photos</option><option value="after_only">After photo only</option>
+                <option value="before_after">Before + After Photos</option><option value="after_only">After Photo Only</option>
               </select>
               <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="active" defaultChecked={p.active} /> In use</label>
             </ActionForm>
@@ -385,7 +385,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <option value="">Machine…</option>{((ad ?? []) as { id: string; code: string; name: string }[]).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}
             </select>
             <input name="name" className="input py-2" placeholder="Component / job, e.g. Cleaning of suction strainer" required minLength={3} />
-            <select name="photo_mode" className="input py-2"><option value="before_after">Before + after photos</option><option value="after_only">After photo only</option></select>
+            <select name="photo_mode" className="input py-2"><option value="before_after">Before + After Photos</option><option value="after_only">After Photo Only</option></select>
           </ActionForm>
           <p className="mt-1 text-xs text-gray-500">Then choose the machine above to link it to its PM task.</p>
         </details>
@@ -474,7 +474,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <L t="Model"><input name="model" defaultValue={a.model ?? ""} className="input py-2" /></L>
             <L t="Capacity"><input name="capacity" defaultValue={a.capacity ?? ""} className="input py-2" /></L>
             <L t="Location"><input name="location" defaultValue={a.location ?? ""} className="input py-2" /></L>
-            <L t="Status"><select name="status" defaultValue={a.status} className="input py-2"><option>active</option><option>standby</option><option>retired</option></select></L>
+            <L t="Status"><select name="status" defaultValue={a.status} className="input py-2"><option>Active</option><option>Standby</option><option>Retired</option></select></L>
             <L t="Criticality"><select name="criticality" defaultValue={a.criticality ?? ""} className="input py-2"><option value="">—</option><option>A</option><option>B</option><option>C</option></select></L>
             <L t="Rated output"><input name="rated_output" defaultValue={a.rated_output ?? ""} placeholder="e.g. 3.5" inputMode="decimal" className="input py-2" /></L>
             <L t="Rated unit"><input name="rated_unit" defaultValue={a.rated_unit ?? ""} placeholder="t/h, m³/h, TR" className="input py-2" /></L>
@@ -561,7 +561,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <ActionForm action={setRegisterAsset} submit="Add machine" className="mt-2 flex flex-wrap items-center gap-2">
                 <input type="hidden" name="register_id" value={r.id} /><input type="hidden" name="on" value="1" />
                 <select name="asset_id" className="input w-auto py-2" defaultValue="">
-                  <option value="">Choose a machine…</option>
+                  <option value="">Choose a Machine…</option>
                   {all.filter((x) => !ids.has(x.id)).map((x) => <option key={x.id} value={x.id}>{x.code} · {x.name}{x.area ? ` (${x.area})` : ""}</option>)}
                 </select>
               </ActionForm>
@@ -585,7 +585,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <input name="equipment" defaultValue={t?.equipment_as_written} required placeholder="Equipment (as on the PM log)" className="input py-2 sm:col-span-2" />
         <select name="frequency" defaultValue={t?.frequency ?? "monthly"} className="input py-2">{FREQS.map((x) => <option key={x} value={x}>{x.replace("_", "-")}</option>)}</select>
         <select name="area" defaultValue={t?.area ?? "U1"} className="input py-2"><option>U1</option><option>U2</option></select>
-        <select name="asset_id" defaultValue={t?.asset_id ?? ""} className="input py-2 sm:col-span-2"><option value="">Machine (optional)</option>{aOpts}</select>
+        <select name="asset_id" defaultValue={t?.asset_id ?? ""} className="input py-2 sm:col-span-2"><option value="">Machine (Optional)</option>{aOpts}</select>
         <input name="hours_interval" defaultValue={t?.hours_interval ?? ""} inputMode="numeric" placeholder="Running-hours interval (optional)" className="input py-2 sm:col-span-2" />
         <textarea name="tasks" defaultValue={t?.tasks.join("\n")} rows={Math.min(8, Math.max(3, t?.tasks.length ?? 3))} required placeholder="Tasks, one per line" className="input py-2 text-sm sm:col-span-4" />
       </>
@@ -594,7 +594,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="space-y-2">
         <form className="flex flex-wrap gap-2" action="/admin">
           <input type="hidden" name="tab" value="pm" />
-          <select name="freq" defaultValue={freq} className="input w-auto py-2"><option value="">All frequencies</option>{FREQS.map((x) => <option key={x} value={x}>{x.replace("_", "-")}</option>)}</select>
+          <select name="freq" defaultValue={freq} className="input w-auto py-2"><option value="">All Frequencies</option>{FREQS.map((x) => <option key={x} value={x}>{x.replace("_", "-")}</option>)}</select>
           <input name="q" defaultValue={q} placeholder="Search equipment" className="input w-48 py-2" />
           <button className="btn-secondary btn-sm">Show</button>
         </form>
@@ -634,8 +634,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <input name="name" required placeholder="Name (e.g. Air Compressor 13 – Air Flow)" className="input py-2 sm:col-span-2" />
             <select name="grp" className="input py-2">{GRP.map(([g, l]) => <option key={g} value={g}>{l}</option>)}</select>
             <input name="unit" placeholder="Unit (m³, kg, L, kWh)" className="input py-2" />
-            <select name="kind" className="input py-2"><option value="totaliser">Totaliser (cumulative)</option><option value="rate">Rate (as read)</option></select>
-            <select name="asset_id" className="input py-2 sm:col-span-3" defaultValue=""><option value="">Machine (optional)</option>{aOpts}</select>
+            <select name="kind" className="input py-2"><option value="totaliser">Totaliser (Cumulative)</option><option value="rate">Rate (as Read)</option></select>
+            <select name="asset_id" className="input py-2 sm:col-span-3" defaultValue=""><option value="">Machine (Optional)</option>{aOpts}</select>
           </ActionForm>
         </details>
         {GRP.map(([g, label]) => (
@@ -648,7 +648,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <span className="pt-2 text-xs font-semibold text-gray-500">{m.code}</span>
                   <input name="name" defaultValue={m.name} className="input py-2 sm:col-span-2" />
                   <input name="unit" defaultValue={m.unit ?? ""} className="input py-2" aria-label="Unit" />
-                  <select name="asset_id" defaultValue={m.asset_id ?? ""} className="input py-2"><option value="">No machine</option>{aOpts}</select>
+                  <select name="asset_id" defaultValue={m.asset_id ?? ""} className="input py-2"><option value="">No Machine</option>{aOpts}</select>
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={m.active} className="h-5 w-5" /> On</label>
                 </ActionForm>
               ))}
@@ -765,10 +765,10 @@ function PatternFields({ pattern, alerts, disabled }: { pattern: string; alerts:
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:col-span-4">
       <select name="pattern" defaultValue={pattern} disabled={disabled} className="input w-auto py-2">
-        <option value="">Shift worker (day or night)</option>
-        <option value="day">Shift worker: usually day</option>
-        <option value="night">Shift worker: usually night</option>
-        <option value="office">Office hours (Mon–Fri 08:00–17:00)</option>
+        <option value="">Shift Worker (Day or Night)</option>
+        <option value="day">Shift Worker: Usually Day</option>
+        <option value="night">Shift Worker: Usually Night</option>
+        <option value="office">Office Hours (Mon–Fri 08:00–17:00)</option>
       </select>
       <label className="flex items-center gap-1" title="PM, follow-ups, AMC, calibration, open downtime and RCA flags, e-mailed during office hours">
         <input type="checkbox" name="alerts" value="maintenance" defaultChecked={alerts.includes("maintenance")} disabled={disabled} /> Maintenance alerts (office hours)</label>

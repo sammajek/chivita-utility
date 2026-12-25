@@ -17,16 +17,16 @@ function Fields({ t, people }: { t?: Tpl; people: Person[] }) {
       <div className="grid gap-2 sm:grid-cols-3">
         <input name="title" defaultValue={t?.title} className="input py-2 sm:col-span-2" placeholder="Title, e.g. Utility morning meeting" required minLength={3} />
         <select name="frequency" defaultValue={t?.frequency ?? "daily"} className="input py-2">
-          <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="ad_hoc">As needed</option>
+          <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="ad_hoc">As Needed</option>
         </select>
         <input name="venue" defaultValue={t?.venue ?? ""} className="input py-2" placeholder="Venue" />
         <input type="time" name="usual_time" defaultValue={t?.usual_time?.slice(0, 5) ?? ""} className="input py-2" />
-        <select name="area" defaultValue={t?.area ?? ""} className="input py-2"><option value="">Both areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
+        <select name="area" defaultValue={t?.area ?? ""} className="input py-2"><option value="">Both Areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
         <select name="chair_id" defaultValue={t?.chair_id ?? ""} className="input py-2 sm:col-span-3"><option value="">Chair…</option>{people.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select>
       </div>
       <textarea name="agenda" defaultValue={t?.agenda ?? ""} rows={4} className="input" placeholder={"Standing agenda, e.g.\n1. Safety\n2. Plant status and breakdowns\n3. PM due today\n4. Open actions"} />
       <fieldset>
-        <legend className="mb-1 text-xs font-semibold text-gray-600">Members (listed for attendance every time)</legend>
+        <legend className="mb-1 text-xs font-semibold text-gray-600">Members (Listed for Attendance Every Time)</legend>
         <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
           {people.map((p) => (
             <label key={p.id} className="flex min-h-10 items-center gap-2 rounded border border-gray-200 px-2 text-sm">

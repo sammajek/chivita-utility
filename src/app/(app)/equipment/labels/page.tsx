@@ -39,8 +39,8 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-4 bg-white">
       <form className="no-print flex flex-wrap items-end gap-2">
-        <select name="area" defaultValue={sp.area ?? ""} className="input max-w-[10rem] py-2"><option value="">Both areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
-        <select name="cat" defaultValue={sp.cat ?? ""} className="input max-w-xs py-2"><option value="">All categories</option>{(cats ?? []).map((c) => <option key={c.name}>{c.name}</option>)}</select>
+        <select name="area" defaultValue={sp.area ?? ""} className="input max-w-[10rem] py-2"><option value="">Both Areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
+        <select name="cat" defaultValue={sp.cat ?? ""} className="input max-w-xs py-2"><option value="">All Categories</option>{(cats ?? []).map((c) => <option key={c.name}>{c.name}</option>)}</select>
         <button className="btn-secondary min-h-10">Show</button>
         <PrintButton />
         <Link href="/equipment/point-labels" className="text-sm text-brand">Component (strainer/filter) labels →</Link>

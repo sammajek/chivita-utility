@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { SECTIONS, SECTION_KEYS, TEMPLATES, type SectionKey } from "@/lib/deck/sections";
-import { PERIODS } from "@/lib/deck/period";
+import { PERIODS, periodDates, type Period } from "@/lib/deck/period";
 import { saveDeckTemplate } from "./actions";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -17,6 +17,11 @@ export function DeckForm({ today, people, canSchedule }: { today: string; people
   const [picked, setPicked] = useState<SectionKey[]>(TEMPLATES.weekly.sections);
   const [from, setFrom] = useState(addDays(today, -6));
   const [to, setTo] = useState(today);
+  const [preset, setPreset] = useState<Period | "custom">("last_7_days");
+  function pickPeriod(v: Period | "custom") {
+    setPreset(v);
+    if (v !== "custom") { const d = periodDates(v, today); setFrom(d.from); setTo(d.to); }
+  }
   const [busy, setBusy] = useState(false);
 
   function choose(t: string) {
@@ -28,7 +33,9 @@ export function DeckForm({ today, people, canSchedule }: { today: string; people
       const prevMonthEnd = addDays(first, -1);
       setFrom(`${prevMonthEnd.slice(0, 7)}-01`);
       setTo(prevMonthEnd);
+      setPreset("last_month");
     } else {
+      setPreset(days === 7 ? "last_7_days" : days === 30 ? "last_30_days" : "custom");
       setFrom(addDays(today, -(days - 1)));
       setTo(today);
     }
@@ -55,8 +62,10 @@ export function DeckForm({ today, people, canSchedule }: { today: string; people
       <section className="card space-y-3">
         <h2 className="font-semibold">2. Scope</h2>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="text-xs">From<input type="date" name="from" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="input py-2" /></label>
-          <label className="text-xs">To<input type="date" name="to" value={to} max={today} onChange={(e) => setTo(e.target.value)} className="input py-2" /></label>
+          <label className="text-xs">Period<select value={preset} onChange={(e) => pickPeriod(e.target.value as Period | "custom")} className="input py-2">
+            {Object.entries(PERIODS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}<option value="custom">Custom Dates</option></select></label>
+          <label className="text-xs">From<input type="date" name="from" value={from} max={to} onChange={(e) => { setFrom(e.target.value); setPreset("custom"); }} className="input py-2" /></label>
+          <label className="text-xs">To<input type="date" name="to" value={to} max={today} onChange={(e) => { setTo(e.target.value); setPreset("custom"); }} className="input py-2" /></label>
           <label className="text-xs">Area<select name="area" className="input py-2" defaultValue=""><option value="">Utility 1 &amp; 2</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select></label>
         </div>
         <p className="text-xs text-gray-500">Days run 07:00 → 07:00 (log date), as on the registers.</p>
@@ -87,7 +96,7 @@ export function DeckForm({ today, people, canSchedule }: { today: string; people
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="shared" defaultChecked className="h-5 w-5" /> Visible to everyone</label>
           {canSchedule && (
             <select name="schedule" className="input" value={schedule} onChange={(e) => setSchedule(e.target.value)}>
-              <option value="none">Not scheduled</option><option value="weekly">Every week</option><option value="monthly">Every month</option>
+              <option value="none">Not Scheduled</option><option value="weekly">Every Week</option><option value="monthly">Every Month</option>
             </select>
           )}
           {schedule === "weekly" && <select name="schedule_dow" className="input" defaultValue="1">{DAYS.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</select>}

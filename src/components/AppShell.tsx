@@ -132,7 +132,7 @@ export function AppShell({ nav, name, roleLabel, unread, signOut, banners, child
                 </span>
               </div>
               <form action={signOut}>
-                <button aria-label="Sign out" title="Sign out" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900">
+                <button aria-label="Sign Out" title="Sign out" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-900">
                   <LogOut className="h-[18px] w-[18px]" aria-hidden />
                 </button>
               </form>

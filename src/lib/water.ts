@@ -22,9 +22,9 @@ export function waterStatus(t: WaterLimits, v: number | null): WaterStatus {
 }
 
 export const WATER_LABEL: Record<WaterStatus, string> = {
-  ok: "In spec",
+  ok: "In Spec",
   alert: "Alert",
-  action: "Out of spec",
+  action: "Out of Spec",
   info: "Recorded",
 };
 

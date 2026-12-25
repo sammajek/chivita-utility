@@ -38,10 +38,10 @@ export default async function PatrolPage() {
       </div>
 
       <section className="space-y-2">
-        <h2 className="section-title">{SHIFT_LABELS[cur.shift]} · {cur.shiftDate}: {done} of {points.length} points done</h2>
+        <h2 className="section-title">{SHIFT_LABELS[cur.shift]} · {cur.shiftDate}: {done} of {points.length} Points Done</h2>
         <div className="table-wrap">
           <table className="data-table min-w-[720px]">
-            <thead><tr><th>Patrol point</th><th>Area</th><th className="num">Rounds</th><th>This shift</th><th>Last visit</th>{isMgr && <th>Label</th>}</tr></thead>
+            <thead><tr><th>Patrol Point</th><th>Area</th><th className="num">Rounds</th><th>This Shift</th><th>Last Visit</th>{isMgr && <th>Label</th>}</tr></thead>
             <tbody>
               {points.map((p) => {
                 const nv = nowVisits(p);
@@ -52,7 +52,7 @@ export default async function PatrolPage() {
                     <td>{areaName(p)}</td>
                     <td className="num">{nv.length}/{p.rounds_per_shift}</td>
                     <td>{nv.length >= p.rounds_per_shift ? <span className="text-ok">✓ Done</span> : <span className="text-warn">Due</span>}
-                      {nv.some((v) => v.issues) && <span className="ml-2 rounded bg-red-100 px-1.5 text-xs font-semibold text-crit">issue reported</span>}</td>
+                      {nv.some((v) => v.issues) && <span className="ml-2 rounded bg-red-100 px-1.5 text-xs font-semibold text-crit">Issue Reported</span>}</td>
                     <td className="text-xs">{last ? <>{names.get(last.recorded_by_id) ?? "—"} · {formatLagos(last.recorded_at)}</> : "—"}</td>
                     {isMgr && <td>{!p.code_issued_at && <span className="mr-2 text-xs text-warn">no label yet</span>}<LabelButton id={p.id} name={p.name} area={areaName(p)} /></td>}
                   </tr>

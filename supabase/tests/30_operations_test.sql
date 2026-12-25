@@ -16,6 +16,7 @@ do $$ begin
   assert public.slot_due('shift', '2026-10-09', 'night') = '2026-10-10 07:00+01', 'night shift due at 07:00 next day';
 end $$;
 
+update public.app_settings set value = '1' where key = 'duty_manual_checkin'; -- these tests use the on-screen fallback
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000d3', true);
 

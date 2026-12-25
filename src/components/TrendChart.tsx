@@ -97,7 +97,7 @@ export function TrendChart(p: Props) {
     <div ref={box} className="relative">
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block h-auto max-w-full touch-none select-none"
         onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={() => setHover(null)} role="img"
-        aria-label="Trend chart">
+        aria-label="Trend Chart">
         {yTicks.map((v) => (
           <g key={v}>
             <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} stroke="#e5e7eb" />

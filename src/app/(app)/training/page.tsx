@@ -23,7 +23,7 @@ interface Plan {
 const TRAINING_STATUS: Record<string, { label: string; style: string }> = {
   planned: { label: "Planned", style: "bg-gray-100 text-gray-700" },
   completed: { label: "✓ Done", style: "bg-green-100 text-ok" },
-  not_attended: { label: "Not attended", style: "bg-red-100 text-crit" },
+  not_attended: { label: "Not Attended", style: "bg-red-100 text-crit" },
   postponed: { label: "Postponed", style: "bg-amber-100 text-warn" },
   cancelled: { label: "Cancelled", style: "bg-gray-200 text-gray-600" },
 };
@@ -71,10 +71,10 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
         <Logo height={36} className="hidden print:block" />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Trainings planned" value={String(all.length)} sub={`${new Set(all.map((p) => p.staff?.id)).size} people · ${new Set(all.map((p) => p.course?.id)).size} courses`} />
+        <StatTile label="Trainings Planned" value={String(all.length)} sub={`${new Set(all.map((p) => p.staff?.id)).size} people · ${new Set(all.map((p) => p.course?.id)).size} courses`} />
         <StatTile label="Done" value={String(done)} tone="ok" />
-        <StatTile label="Completion (past dates)" value={due ? `${Math.round((doneOfDue / due) * 100)}%` : "–"} sub={`${doneOfDue} of ${due} whose dates have passed`} />
-        <StatTile label="Past date, not ticked" value={String(all.filter((p) => p.status === "planned" && p.planned_end && p.planned_end < today).length)}
+        <StatTile label="Completion (Past Dates)" value={due ? `${Math.round((doneOfDue / due) * 100)}%` : "–"} sub={`${doneOfDue} of ${due} whose dates have passed`} />
+        <StatTile label="Past Date, Not Ticked" value={String(all.filter((p) => p.status === "planned" && p.planned_end && p.planned_end < today).length)}
           tone={all.some((p) => p.status === "planned" && p.planned_end && p.planned_end < today) ? "warn" : "default"} />
       </div>
       <div className="no-print flex flex-wrap gap-2 text-sm">
@@ -141,7 +141,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
               {(staffData ?? []).map((s) => <option key={s.id} value={s.id}>{s.full_name} ({s.staff_id})</option>)}
             </select>
             <select name="course_id" className="input py-2" defaultValue="">
-              <option value="">New course (type below)…</option>
+              <option value="">New Course (Type Below)…</option>
               {(courseData ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
             </select>
             <input name="new_course" className="input py-2 sm:col-span-2" placeholder="New course title (if not in the list)" />

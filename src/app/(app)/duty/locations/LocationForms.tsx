@@ -22,7 +22,7 @@ export function LocationForm({ loc }: { loc?: { id: string; name: string; area: 
       <label className="block"><span className="sr-only">Radius</span><input name="radius_m" inputMode="numeric" defaultValue={loc?.radius_m ?? 100} className="input py-2" placeholder="Radius (m)" /></label>
       <input ref={lat} name="lat" inputMode="decimal" defaultValue={loc?.lat ?? ""} className="input py-2" placeholder="Latitude" />
       <input ref={lng} name="lng" inputMode="decimal" defaultValue={loc?.lng ?? ""} className="input py-2" placeholder="Longitude" />
-      <button type="button" onClick={here} className="btn-secondary sm:col-span-2">📍 Use my current position (stand at the location)</button>
+      <button type="button" onClick={here} className="btn-secondary sm:col-span-2">📍 Use My Current Position (Stand at the Location)</button>
       {loc && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={loc.active} /> In use</label>}
       <div className="flex items-center gap-3 sm:col-span-4">
         <button className="btn-primary" disabled={pending}>{pending ? "…" : loc ? "Save" : "Add location"}</button>

@@ -114,14 +114,14 @@ export default async function ConsumptionPage({ searchParams }: { searchParams: 
             <PrintButton />
           </div>
         </div>
-        {usage.some((u) => u.is_demo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO data</p>}
+        {usage.some((u) => u.is_demo) && <p className="text-xs font-semibold text-purple-700">Includes DEMO Data</p>}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {["1", "2", "3", "5"].map((n) => (
             <StatTile key={n} label={`Boiler ${n}: m³ gas per t steam`} value={ratio(sum(`B${n}-GAS`), sum(`B${n}-STM`) / 1000)}
               sub={`${Math.round(sum(`B${n}-GAS`)).toLocaleString()} m³ gas · ${(sum(`B${n}-STM`) / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 })} t steam`} />
           ))}
-          <StatTile label="Compressed air: kWh per m³" value={ratio(airKwh, airM3)} sub={`${Math.round(airKwh).toLocaleString()} kWh · ${Math.round(airM3).toLocaleString()} m³`} />
-          <StatTile label="Water: lines ÷ WTP output" value={wtp > 0 ? `${Math.round((lines / wtp) * 100)}%` : "–"}
+          <StatTile label="Compressed Air: kWh per m³" value={ratio(airKwh, airM3)} sub={`${Math.round(airKwh).toLocaleString()} kWh · ${Math.round(airM3).toLocaleString()} m³`} />
+          <StatTile label="Water: Lines ÷ WTP Output" value={wtp > 0 ? `${Math.round((lines / wtp) * 100)}%` : "–"}
             sub={`${Math.round(lines).toLocaleString()} of ${Math.round(wtp).toLocaleString()} m³`} />
         </div>
         <p className="text-xs text-gray-500">Gas per steam uses each boiler’s own gas and steam flowmeters for the month; steam is read in kg and shown in tonnes (kg ÷ 1000). Compressed air kWh per m³ = all compressor energy meters ÷ all compressor air flowmeters. Lines ÷ WTP shows how much treated water reaches the metered lines (the rest is backwash, unmetered use or losses). kWh/TR and water per unit of product need chiller output and production figures.</p>

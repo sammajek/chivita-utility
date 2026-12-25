@@ -4,14 +4,15 @@ import { createClient } from "@/lib/supabase/server";
 import { loadPmCompletions, loadPmTasks, namesFor } from "@/lib/data/pm";
 import { FREQ_LABEL, PM_FREQUENCIES, pmAdherence, pmPeriodEnd, pmPeriodLabel, pmPeriodStart, RESULT_LABEL, type PmFrequency, pmName } from "@/lib/pm";
 import { logDateOf } from "@/lib/registers";
-import { addDays, formatLagos } from "@/lib/time";
+import { formatLagos } from "@/lib/time";
 import { Logo } from "@/components/Logo";
 import { PrintButton } from "@/components/PrintButton";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { periodParams, resolvePeriod } from "@/lib/period";
 
 export const dynamic = "force-dynamic";
 
-type Search = { freq?: string; from?: string; to?: string; area?: string };
-const isDate = (s?: string) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
+type Search = { freq?: string; from?: string; to?: string; area?: string; period?: string };
 
 /** PM report: per period and area — recorded, √ / X / --, adherence, affirmation; then every exception with its note. */
 export default async function PmReport({ searchParams }: { searchParams: Promise<Search> }) {
@@ -19,8 +20,8 @@ export default async function PmReport({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const today = logDateOf(new Date());
   const freqs: PmFrequency[] = (PM_FREQUENCIES as readonly string[]).includes(sp.freq ?? "") ? [sp.freq as PmFrequency] : [...PM_FREQUENCIES];
-  const to = isDate(sp.to) && sp.to! <= today ? sp.to! : today;
-  const from = isDate(sp.from) && sp.from! <= to ? sp.from! : addDays(to, -90);
+  const per = resolvePeriod(sp, today, "last_90_days");
+  const { from, to } = per;
   const area = sp.area === "U1" || sp.area === "U2" ? sp.area : "";
   const areas = area ? [area] : ["U1", "U2"];
 
@@ -59,11 +60,6 @@ export default async function PmReport({ searchParams }: { searchParams: Promise
     .filter((x) => x.t && x.c.period_start >= pmPeriodStart(x.t.frequency, from))
     .sort((a, b) => b.c.period_start.localeCompare(a.c.period_start));
 
-  const qs = (o: Partial<Search>) => {
-    const p = new URLSearchParams({ ...(sp.freq ? { freq: sp.freq } : {}), from, to, ...(area ? { area } : {}), ...o } as Record<string, string>);
-    for (const [k, v] of [...p.entries()]) if (!v) p.delete(k);
-    return `/pm/report?${p}`;
-  };
 
   return (
     <div className="space-y-4">
@@ -72,12 +68,11 @@ export default async function PmReport({ searchParams }: { searchParams: Promise
       </div>
       <form className="no-print card flex flex-wrap items-end gap-2">
         <label className="text-xs">Frequency<select name="freq" defaultValue={sp.freq ?? ""} className="input py-2"><option value="">All</option>{PM_FREQUENCIES.map((f) => <option key={f} value={f}>{FREQ_LABEL[f]}</option>)}</select></label>
-        <label className="text-xs">From<input type="date" name="from" defaultValue={from} className="input py-2" /></label>
-        <label className="text-xs">To<input type="date" name="to" defaultValue={to} max={today} className="input py-2" /></label>
         <label className="text-xs">Area<select name="area" defaultValue={area} className="input py-2"><option value="">Both</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select></label>
         <button className="btn-secondary min-h-10">Show</button>
-        <Link href={qs({ from: addDays(today, -30), to: today })} className="text-sm text-brand">Last 30 days</Link>
+        {Object.entries(periodParams(per)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       </form>
+      <PeriodPicker preset={per.preset} from={from} to={to} today={today} keep={{ freq: sp.freq, area }} />
 
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -90,7 +85,7 @@ export default async function PmReport({ searchParams }: { searchParams: Promise
       </div>
 
       <div className="table-wrap"><table className="data-table">
-        <thead><tr><th>Frequency</th><th className="num">Adherence</th><th className="num">Carried out / due</th><th className="num">Periods affirmed</th></tr></thead>
+        <thead><tr><th>Frequency</th><th className="num">Adherence</th><th className="num">Carried Out / Due</th><th className="num">Periods Affirmed</th></tr></thead>
         <tbody>
           {sections.map((s) => (
             <tr key={s.f}><td>{FREQ_LABEL[s.f]}</td>

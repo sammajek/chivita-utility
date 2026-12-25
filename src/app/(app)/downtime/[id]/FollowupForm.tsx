@@ -4,9 +4,9 @@ import { useActionState, useState } from "react";
 import { addFollowup } from "../actions";
 
 export const STAGE_LABEL: Record<string, string> = {
-  containment: "Containment (temporary fix)",
-  further_action: "Further action requested",
-  resolved: "Completely resolved",
+  containment: "Containment (Temporary Fix)",
+  further_action: "Further Action Requested",
+  resolved: "Completely Resolved",
 };
 
 export function FollowupForm({ downtimeId, canResolve, hasEnd }: { downtimeId: string; canResolve: boolean; hasEnd: boolean }) {
@@ -37,7 +37,7 @@ export function FollowupForm({ downtimeId, canResolve, hasEnd }: { downtimeId: s
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="block"><span className="text-xs font-medium text-gray-600">Who will do it (person / section / vendor) *</span>
             <input name="action_owner" className="input" required /></label>
-          <label className="block"><span className="text-xs font-medium text-gray-600">Target date *</span>
+          <label className="block"><span className="text-xs font-medium text-gray-600">Target Date *</span>
             <input type="date" name="target_date" className="input" required /></label>
         </div>
       )}

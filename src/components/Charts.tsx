@@ -58,7 +58,7 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
 function TableView({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
     <details className="mt-2 text-xs">
-      <summary className="cursor-pointer text-gray-500">Show as table</summary>
+      <summary className="cursor-pointer text-gray-500">Show as Table</summary>
       <div className="table-wrap mt-1">
         <table className="data-table compact text-xs">
           <thead><tr>{head.map((h, i) => <th key={h} className={i ? "num" : ""}>{h}</th>)}</tr></thead>

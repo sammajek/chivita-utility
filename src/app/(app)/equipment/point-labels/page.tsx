@@ -27,8 +27,8 @@ export default async function PointLabelsPage({ searchParams }: { searchParams: 
           <Link href="/equipment/labels" className="ml-2 text-brand">Machine labels →</Link></p>
       </div>
       <form className="no-print flex flex-wrap items-end gap-2">
-        <select name="area" defaultValue={sp.area ?? ""} className="input max-w-[10rem] py-2"><option value="">Both areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
-        <select name="asset" defaultValue={sp.asset ?? ""} className="input max-w-[12rem] py-2"><option value="">All machines</option>{assets.map((a) => <option key={a}>{a}</option>)}</select>
+        <select name="area" defaultValue={sp.area ?? ""} className="input max-w-[10rem] py-2"><option value="">Both Areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
+        <select name="asset" defaultValue={sp.asset ?? ""} className="input max-w-[12rem] py-2"><option value="">All Machines</option>{assets.map((a) => <option key={a}>{a}</option>)}</select>
         <button className="btn-secondary min-h-10">Show</button>
         <PrintButton />
       </form>
@@ -37,7 +37,7 @@ export default async function PointLabelsPage({ searchParams }: { searchParams: 
         : <p className="card text-sm text-gray-600">A shift manager or above issues and prints these labels.</p>}
       <div className="no-print table-wrap">
         <table className="data-table text-sm">
-          <thead><tr><th>Machine</th><th>Component / job</th><th>Label</th></tr></thead>
+          <thead><tr><th>Machine</th><th>Component / Job</th><th>Label</th></tr></thead>
           <tbody>{pts.map((p) => (
             <tr key={p.id}><td className="whitespace-nowrap"><b>{p.asset.code}</b></td><td>{p.name}</td>
               <td className="whitespace-nowrap">{p.code_issued_at ? <span className="text-ok">✓ issued {p.code_issued_at.slice(0, 10)}</span> : <span className="text-gray-400">not yet</span>}</td></tr>

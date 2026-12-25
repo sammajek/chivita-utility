@@ -43,8 +43,8 @@ export function describeStandard(p: Pick<ParamSpec, "std_min" | "std_max" | "ok_
 }
 
 export const STATUS_LABEL: Record<ReadingStatus, string> = {
-  ok: "In spec",
-  out_of_spec: "Out of spec",
+  ok: "In Spec",
+  out_of_spec: "Out of Spec",
   critical: "Critical",
   info: "Recorded",
 };

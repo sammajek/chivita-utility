@@ -136,7 +136,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
       {person.profile_id && (
         <section className="card space-y-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-semibold">Open Follow-ups ({person.area ?? "my areas"})</h2>
+            <h2 className="font-semibold">Open Follow-Ups ({person.area ?? "my areas"})</h2>
             <span className="text-sm"><b>{followups.length}</b> open · <b className={overdue ? "text-crit" : ""}>{overdue}</b> overdue</span>
           </div>
           {followups.length === 0 ? <p className="text-sm text-gray-500">No open follow-ups.</p> : (
@@ -172,8 +172,8 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Weekly Log · Week Starting {week}</h2>
             <div className="flex gap-2 text-sm">
-              <Link href={qs({ week: addDays(week, -7) })} className="btn-secondary px-3 py-1">← Previous week</Link>
-              {addDays(week, 7) <= today && <Link href={qs({ week: addDays(week, 7) })} className="btn-secondary px-3 py-1">Next week →</Link>}
+              <Link href={qs({ week: addDays(week, -7) })} className="btn-secondary px-3 py-1">← Previous Week</Link>
+              {addDays(week, 7) <= today && <Link href={qs({ week: addDays(week, 7) })} className="btn-secondary px-3 py-1">Next Week →</Link>}
             </div>
           </div>
           <ActionForm key={week} action={saveWeeklyLog} submit={thisWeek ? "Update week" : "Save week"} className="space-y-3">
@@ -197,7 +197,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
         <section className="card overflow-x-auto">
           <h2 className="mb-2 font-semibold">Weekly Log History</h2>
           <table className="data-table min-w-[640px]">
-            <thead><tr><th>Week</th><th className="num">GEMBA</th><th className="num">Unsafe acts</th><th className="num">Permits / jobs</th><th className="num">THERMAX</th><th>Notes</th></tr></thead>
+            <thead><tr><th>Week</th><th className="num">GEMBA</th><th className="num">Unsafe Acts</th><th className="num">Permits / Jobs</th><th className="num">THERMAX</th><th>Notes</th></tr></thead>
             <tbody>
               {logs.map((l) => (
                 <tr key={l.week_start}>

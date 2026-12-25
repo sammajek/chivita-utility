@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { resolvePeriod } from "@/lib/period";
+import { addDays as _addDays, lagosDate as _lagosDate, lagosInstant as _lagosInstant } from "@/lib/time";
 import { requireProfile, can } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { DemoBadge } from "@/components/StatusBadge";
@@ -10,12 +13,14 @@ interface Row {
   cost_ngn: number | null; is_demo: boolean; asset: { code: string } | null; owner: { full_name: string } | null;
 }
 
-export default async function RcaListPage() {
+export default async function RcaListPage({ searchParams }: { searchParams: Promise<{ period?: string; from?: string; to?: string }> }) {
   const profile = await requireProfile();
+  const per = resolvePeriod(await searchParams, _lagosDate(new Date()), "year_to_date");
   const supabase = await createClient();
   const [{ data }, { data: pending }] = await Promise.all([
     supabase.from("rcas").select("id, rca_no, problem, status, target_date, category_6m, cost_ngn, is_demo, asset:assets(code), owner:profiles!rcas_owner_id_fkey(full_name)")
-      .is("voided_at", null).order("created_at", { ascending: false }).limit(200),
+      .is("voided_at", null).gte("created_at", _lagosInstant(per.from, 0).toISOString()).lt("created_at", _lagosInstant(_addDays(per.to, 1), 0).toISOString())
+      .order("created_at", { ascending: false }).limit(1000),
     supabase.from("downtime_events").select("id, event_no, rca_reason, asset:assets(code), rcas(id)").eq("rca_required", true).is("voided_at", null).limit(200),
   ]);
   const rows = (data ?? []) as unknown as Row[];
@@ -43,6 +48,8 @@ export default async function RcaListPage() {
           </ul>
         </section>
       )}
+      <PeriodPicker preset={per.preset} from={per.from} to={per.to} today={_lagosDate(new Date())} />
+      <p className="text-sm text-gray-500">RCAs opened in {per.label} ({rows.length})</p>
       <div className="table-wrap">
         <table className="data-table min-w-[900px]">
           <thead><tr><th>RCA</th><th>Equipment</th><th>Problem</th><th>6M</th><th>Owner</th><th>Target</th><th className="num">Cost (₦)</th><th>Status</th></tr></thead>

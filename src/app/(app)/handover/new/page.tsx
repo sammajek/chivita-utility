@@ -44,7 +44,7 @@ export default async function NewHandover() {
           <p><b>{names.get(existing.recorded_by_id) ?? "A team-mate"}</b> wrote the handover for this shift ({SHIFT_LABELS[s.shift]} · {s.shift_date}) at {formatLagos(existing.recorded_at)}. It covers everyone on duty: {teamLine}.</p>
           <p className="text-gray-600">Read it and add anything missing as a note, then check out.</p>
           <div className="flex flex-wrap items-start gap-2">
-            <Link href={`/handover/${existing.id}`} className="btn-secondary">Open the handover / add a note</Link>
+            <Link href={`/handover/${existing.id}`} className="btn-secondary">Open the Handover / Add a Note</Link>
             <ActionForm action={checkOutCovered} submit="Check out (covered by this handover)" className="inline"><span /></ActionForm>
           </div>
         </div>

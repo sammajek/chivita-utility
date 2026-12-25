@@ -433,3 +433,23 @@ Each entry: date, decision, who decided, notes.
 - **Ad-hoc tasks:** engineers and above create one-off tasks (equipment, details, priority, assignee, due date); only the
   assignee completes them (√ / X with note, photos optional); reassign/new date/cancel with reason; overdue flagged
   (urgent/high = critical); included in office-hours maintenance alerts.
+
+## 2026-12-26 — QR-only check-in, flexible report periods, complete handovers, pH photo OCR, capitalisation
+
+- **Check-in is by QR scan only.** The "I'm on duty" button is gone. Shift staff scan a check-in location label, which opens their duty session.
+  Office-hours staff (work pattern "office", Mon–Fri 08:00–17:00) scan on arrival and again on leaving. Scans in between confirm presence. No duty session is opened for them.
+  An arrival not scanned within 30 min of office start (setting `office_scan_grace_min`) raises an info flag.
+  Emergency fallback: an admin can set `duty_manual_checkin = 1` to bring the button back, e.g. if labels are damaged.
+- **Attendance report:** Duty → Check-In Locations & Attendance. It shows days present, late arrivals and doubtful scans per person, for any period, with a CSV download.
+- **Report periods:** one shared picker for the dashboard, OEE, trends, PM report, downtime, flags (closed), RCA, handovers, meetings, attendance and saved decks.
+  It offers Today, Yesterday, This/Last Week, last 7/30/90 days, This/Last Month, This/Last Quarter, This/Last Year, last 12 months, or custom dates (up to 3 years).
+- **Handover must be complete before submitting:**
+  - every machine has a status;
+  - fault details are given when a machine is on fault;
+  - Running/Standby/Faults are filled ("None" is allowed);
+  - fuel, caustic, pump counts and water levels are filled;
+  - both pH values are given, each with a photo.
+  These checks run in the app and again in the database.
+- **pH by camera:** the on-duty person photographs each pH meter with the live camera; gallery photos are refused. The phone reads the number (OCR on the device, nothing is sent outside) and locks it. If it can't be read, the person types it and the photo stays with the handover as the reference. Reused photos are refused. Photos show on the handover page.
+- **Capitalisation:** headings, buttons, tabs, table headers, labels and status names use Title Case. Units and codes are kept as written (pH, kWh, m³, PM, RCA, QR).
+- Dashboard open-flag count is now exact. It was capped at 1,000 by the database's row limit.

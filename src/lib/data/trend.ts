@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { fieldsFor, loadRegister, type RegisterDetail } from "@/lib/data/registers";
 import type { Asset, Field } from "@/lib/types";
+import { resolvePeriod, type Period } from "@/lib/period";
+import { addDays, lagosDate, lagosInstant } from "@/lib/time";
 
 export interface TrendPoint {
   at: string; // reading_for (ISO)
@@ -20,16 +22,16 @@ export interface TrendData {
   field: Field | null;
   asset: Asset | null;
   days: number;
+  period: Period;
   from: Date;
   to: Date;
   points: TrendPoint[];
 }
 
-export const TREND_DAYS = [1, 7, 30, 90] as const;
 
 export async function loadTrend(
   key: string,
-  q: { field?: string; asset?: string; days?: string },
+  q: { field?: string; asset?: string; days?: string; period?: string; from?: string; to?: string },
 ): Promise<TrendData | null> {
   const detail = await loadRegister(key);
   if (!detail) return null;
@@ -41,9 +43,12 @@ export async function loadTrend(
   const numeric = choices.filter((c) => c.field.parameter.data_type === "number");
   const field =
     choices.find((c) => c.field.id === q.field)?.field ?? numeric[0]?.field ?? choices[0]?.field ?? null;
-  const days = TREND_DAYS.includes(Number(q.days) as (typeof TREND_DAYS)[number]) ? Number(q.days) : 7;
-  const to = new Date();
-  const from = new Date(to.getTime() - days * 86_400_000);
+  const now = new Date();
+  const period = resolvePeriod(q.days === "1" ? { period: "today" } : q, lagosDate(now), "last_7_days");
+  const days = period.days;
+  const end = lagosInstant(addDays(period.to, 1), 0);
+  const to = end > now ? now : end;
+  const from = lagosInstant(period.from, 0);
 
   let points: TrendPoint[] = [];
   if (field) {
@@ -81,5 +86,5 @@ export async function loadTrend(
       isDemo: r.is_demo,
     }));
   }
-  return { detail, choices, field, asset, days, from, to, points };
+  return { detail, choices, field, asset, days, period, from, to, points };
 }

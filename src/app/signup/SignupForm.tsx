@@ -17,7 +17,7 @@ export function SignupForm() {
           and activate your account. Until then you can sign in but will not see plant data.
         </p>
         <Link href="/login" className="btn-primary block w-full text-center">
-          Back to sign in
+          Back to Sign In
         </Link>
       </div>
     );

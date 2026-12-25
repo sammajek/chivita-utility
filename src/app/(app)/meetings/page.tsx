@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { resolvePeriod } from "@/lib/period";
+import { lagosDate as _lagosDate } from "@/lib/time";
 import { can, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { lagosDate } from "@/lib/time";
@@ -10,14 +13,15 @@ export const dynamic = "force-dynamic";
 const FREQ: Record<string, string> = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", ad_hoc: "As needed" };
 
 /** Meetings home: start today's meeting from a template, recent minutes, and the action tracker. */
-export default async function MeetingsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function MeetingsPage({ searchParams }: { searchParams: Promise<{ error?: string; period?: string; from?: string; to?: string }> }) {
   const profile = await requireProfile();
   const sp = await searchParams;
+  const per = resolvePeriod(sp, _lagosDate(new Date()), "last_30_days");
   const supabase = await createClient();
   const today = lagosDate(new Date());
   const [{ data: tpl }, { data: recent }, { data: open }] = await Promise.all([
     supabase.from("meeting_templates").select("id, title, frequency, venue, usual_time, members:meeting_template_members(profile_id)").eq("active", true).order("title"),
-    supabase.from("meetings").select("id, title, meeting_date, status, template_id, attendance:meeting_attendance(status), actions:meeting_actions(status)").is("voided_at", null).order("meeting_date", { ascending: false }).limit(20),
+    supabase.from("meetings").select("id, title, meeting_date, status, template_id, attendance:meeting_attendance(status), actions:meeting_actions(status)").is("voided_at", null).gte("meeting_date", per.from).lte("meeting_date", per.to).order("meeting_date", { ascending: false }).limit(500),
     supabase.from("meeting_actions").select("id, due_date, owner_id").eq("status", "open"),
   ]);
   const templates = (tpl ?? []) as unknown as { id: string; title: string; frequency: string; venue: string | null; usual_time: string | null; members: { profile_id: string }[] }[];
@@ -37,7 +41,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/meetings/actions" className="btn-secondary">Action tracker{acts.length ? ` (${acts.length} open${overdue ? `, ${overdue} overdue` : ""})` : ""}</Link>
-          {canSetup && <Link href="/meetings/templates" className="btn-secondary">Meeting templates</Link>}
+          {canSetup && <Link href="/meetings/templates" className="btn-secondary">Meeting Templates</Link>}
         </div>
       </div>
       {sp.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-crit">{sp.error}</p>}
@@ -55,7 +59,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
                   <div className="font-semibold">{t.title}</div>
                   <div className="text-xs text-gray-500">{FREQ[t.frequency]}{t.usual_time ? ` · ${t.usual_time.slice(0, 5)}` : ""}{t.venue ? ` · ${t.venue}` : ""} · {t.members.length} members</div>
                 </div>
-                {held ? <Link href={`/meetings/${held.id}`} className="btn-secondary">Open today’s meeting ({held.status === "final" ? "final" : "draft"})</Link>
+                {held ? <Link href={`/meetings/${held.id}`} className="btn-secondary">Open Today’s Meeting ({held.status === "final" ? "final" : "draft"})</Link>
                   : canEnter && (
                     <form action={startMeeting} className="flex gap-2">
                       <input type="hidden" name="template_id" value={t.id} />
@@ -69,7 +73,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
         </div>
         {canEnter && (
           <details className="card">
-            <summary className="cursor-pointer text-sm font-semibold">One-off meeting (no template)</summary>
+            <summary className="cursor-pointer text-sm font-semibold">One-Off Meeting (No Template)</summary>
             <ActionForm action={newMeeting} submit="Create meeting" className="mt-2 grid gap-2 sm:grid-cols-3">
               <input name="title" className="input py-2" placeholder="Title, e.g. Boiler 2 trip review" required />
               <input type="date" name="date" defaultValue={today} max={today} className="input py-2" required />
@@ -79,12 +83,13 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
         )}
       </section>
 
+      <PeriodPicker preset={per.preset} from={per.from} to={per.to} today={_lagosDate(new Date())} />
       <section className="card">
-        <h2 className="mb-2 font-semibold">Recent Meetings</h2>
+        <h2 className="mb-2 font-semibold">Meetings · {per.label}</h2>
         {meetings.length === 0 ? <p className="text-sm text-gray-500">No meetings recorded yet.</p> : (
           <div className="table-wrap">
             <table className="data-table text-sm">
-              <thead><tr><th>Date</th><th>Meeting</th><th className="num">Present</th><th className="num">Actions open</th><th>Minutes</th></tr></thead>
+              <thead><tr><th>Date</th><th>Meeting</th><th className="num">Present</th><th className="num">Actions Open</th><th>Minutes</th></tr></thead>
               <tbody>{meetings.map((m) => (
                 <tr key={m.id}>
                   <td className="whitespace-nowrap">{m.meeting_date}</td>

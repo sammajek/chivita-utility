@@ -5,25 +5,27 @@ import { createClient } from "@/lib/supabase/server";
 import { addDays, lagosDate, lagosInstant, SHIFT_LABELS, shiftAt } from "@/lib/time";
 import { BarList, StatTile } from "@/components/BarList";
 import { NavIcon } from "@/components/NavIcon";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { periodParams, resolvePeriod } from "@/lib/period";
 import { Columns, PercentLines, StatusBars } from "@/components/Charts";
 
 export const dynamic = "force-dynamic";
 
 function greeting(at: Date): string {
   const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "numeric", hour12: false }).format(at));
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  return h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening";
 }
 const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
 const h = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)} h`);
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ days?: string; area?: string; denied?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ days?: string; period?: string; from?: string; to?: string; area?: string; denied?: string }> }) {
   const profile = await requireProfile();
   const sp = await searchParams;
-  const days = [7, 30, 90].includes(Number(sp.days)) ? Number(sp.days) : 30;
+  const per = resolvePeriod(sp, lagosDate(new Date()), "last_30_days");
   const area = sp.area === "U1" || sp.area === "U2" ? sp.area : null;
   const now = new Date();
-  const to = lagosInstant(addDays(lagosDate(now), 1), 0);
-  const from = lagosInstant(addDays(lagosDate(now), 1 - days), 0);
+  const to = lagosInstant(addDays(per.to, 1), 0);
+  const from = lagosInstant(per.from, 0);
   const supabase = await createClient();
   let aq = supabase.from("assets").select("code, name, op_state, op_reason, category:asset_categories(name)").neq("status", "retired");
   if (area) aq = aq.eq("area", area);
@@ -39,7 +41,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   type MK = { pm_done: number; pm_due: number; fu_on_time: number; fu_due: number; fu_open: number; fu_overdue: number };
   const mk = (a: string, b: string) => supabase.rpc("maintenance_kpis", { p_from: a, p_to: b, p_areas: areas } as never)
     .then(({ data }) => ((data ?? []) as MK[])[0] ?? null);
-  const [mPeriod, ...mMonths] = await Promise.all([mk(addDays(today, 1 - days), addDays(today, 1)), ...monthStarts.map((m) => mk(m, nextMonth(m)))]);
+  const [mPeriod, ...mMonths] = await Promise.all([mk(per.from, addDays(per.to, 1)), ...monthStarts.map((m) => mk(m, nextMonth(m)))]);
   const ratio = (n?: number, dd?: number) => (dd && Number(dd) > 0 ? (Number(n) / Number(dd)) * 100 : null);
   const pmPct = ratio(mPeriod?.pm_done, mPeriod?.pm_due), fuPct = ratio(mPeriod?.fu_on_time, mPeriod?.fu_due);
   const monthLabel = (m: string) => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(m.slice(5, 7)) - 1];
@@ -66,15 +68,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const weekly = (() => {
     const byWeek = new Map(d.trend.map((t) => [t.label, t]));
     const out: { label: string; value: number; note: string }[] = [];
-    const first = new Date(`${addDays(today, 1 - days)}T12:00:00Z`);
+    const first = new Date(`${per.from}T12:00:00Z`);
     first.setUTCDate(first.getUTCDate() - ((first.getUTCDay() + 6) % 7));
-    for (let w = first; w.toISOString().slice(0, 10) <= today; w = new Date(w.getTime() + 7 * 86_400_000)) {
+    for (let w = first; w.toISOString().slice(0, 10) <= per.to; w = new Date(w.getTime() + 7 * 86_400_000)) {
       const k = w.toISOString().slice(0, 10), t = byWeek.get(k);
       out.push({ label: `${k.slice(8, 10)} ${monthLabel(k)}`, value: t?.hours ?? 0, note: `${t?.events ?? 0} breakdown${t?.events === 1 ? "" : "s"}` });
     }
     return out;
   })();
-  const link = (o: Record<string, string>) => `/?${new URLSearchParams({ days: String(days), ...(area ? { area } : {}), ...o })}`;
 
   return (
     <div className="space-y-6">
@@ -87,12 +88,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-gray-900">{greeting(now)}, {profile.full_name.split(" ")[0]}</h1>
             <p className="mt-3 text-[15px] text-gray-700">
               <span className="mr-1 text-brand" aria-hidden>✦</span>
-              {d.openFlags ? <>{d.openFlags} open flag{d.openFlags === 1 ? "" : "s"}{d.criticalFlags ? <>, <b className="text-crit">{d.criticalFlags} critical</b></> : null}</> : "No open flags"}
-              {" · "}{d.compliance.pct === null ? "no readings due yet today" : <>readings on time today <b>{d.compliance.pct.toFixed(0)}%</b></>}
-              {d.openDowntime ? <> · {d.openDowntime} downtime event{d.openDowntime === 1 ? "" : "s"} open</> : null}.
+              {d.openFlags ? <>{d.openFlags.toLocaleString("en-GB")} Open Flag{d.openFlags === 1 ? "" : "s"}{d.criticalFlags ? <>, <b className="text-crit">{d.criticalFlags.toLocaleString("en-GB")} Critical</b></> : null}</> : "No Open Flags"}
+              {" · "}{d.compliance.pct === null ? "No Readings Due Yet Today" : <>Readings on Time Today: <b>{d.compliance.pct.toFixed(0)}%</b></>}
+              {d.openDowntime ? <> · {d.openDowntime} Open Downtime Event{d.openDowntime === 1 ? "" : "s"}</> : null}
             </p>
             <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {([["/registers", "Log readings"], ["/downtime/new", "Report downtime"], ["/pm?mine=1", "My PM tasks"], ["/meetings", "Meetings"]] as const).map(([href, label]) => (
+              {([["/registers", "Log Readings"], ["/downtime/new", "Report Downtime"], ["/pm?mine=1", "My PM Tasks"], ["/meetings", "Meetings"]] as const).map(([href, label]) => (
                 <Link key={href} href={href} className="flex min-h-14 items-center gap-2 rounded-2xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900 shadow-sm transition hover:border-brand hover:shadow-md">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><NavIcon href={href.split("?")[0].replace("/new", "")} /></span>
                   {label}
@@ -113,17 +114,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
           </div>
         </div>
-        {d.hasDemo && <span className="relative mt-4 inline-block rounded bg-purple-100 px-2 py-1 text-xs font-bold uppercase text-purple-700">Includes DEMO data</span>}
+        {d.hasDemo && <span className="relative mt-4 inline-block rounded bg-purple-100 px-2 py-1 text-xs font-bold uppercase text-purple-700">Includes DEMO Data</span>}
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <StatTile label="Readings on time today" value={pct(d.compliance.pct)} sub={`${d.compliance.filled} of ${d.compliance.due} slots due so far`}
+        <StatTile label="Readings on Time Today" value={pct(d.compliance.pct)} sub={`${d.compliance.filled} of ${d.compliance.due} slots due so far`}
           tone={d.compliance.pct === null ? "default" : d.compliance.pct >= 95 ? "ok" : d.compliance.pct >= 80 ? "warn" : "crit"} />
-        <StatTile label="Open flags" value={String(d.openFlags)} sub={`${d.criticalFlags} critical`} tone={d.criticalFlags ? "crit" : d.openFlags ? "warn" : "ok"} />
-        <StatTile label="Out of spec (24 h)" value={String(d.outOfSpec24h)} sub="values outside the standard" tone={d.outOfSpec24h ? "warn" : "ok"} />
-        <StatTile label="Missing slots" value={String(d.missingOpen)} sub="nothing recorded 1 h after slot time" tone={d.missingOpen ? "crit" : "ok"} />
-        <StatTile label="Early entries (24 h)" value={String(d.early24h)} sub="recorded before the slot opened" tone={d.early24h ? "warn" : "ok"} />
-        <StatTile label="Open downtime" value={String(d.openDowntime)} sub="events not closed" tone={d.openDowntime ? "warn" : "ok"} />
+        <StatTile label="Open Flags" value={String(d.openFlags)} sub={`${d.criticalFlags} critical`} tone={d.criticalFlags ? "crit" : d.openFlags ? "warn" : "ok"} />
+        <StatTile label="Out of Spec (24 h)" value={String(d.outOfSpec24h)} sub="Values outside the standard" tone={d.outOfSpec24h ? "warn" : "ok"} />
+        <StatTile label="Missing Slots" value={String(d.missingOpen)} sub="Nothing recorded 1 h after slot time" tone={d.missingOpen ? "crit" : "ok"} />
+        <StatTile label="Early Entries (24 h)" value={String(d.early24h)} sub="Recorded before the slot opened" tone={d.early24h ? "warn" : "ok"} />
+        <StatTile label="Open Downtime" value={String(d.openDowntime)} sub="Events not closed" tone={d.openDowntime ? "warn" : "ok"} />
       </section>
 
       <section className="card">
@@ -153,7 +154,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ))}</p>
         )}
         <details className="pt-1">
-          <summary className="cursor-pointer text-sm text-brand">Status by equipment category (chart)</summary>
+          <summary className="cursor-pointer text-sm text-brand">Status by Equipment Category (Chart)</summary>
           <div className="mt-2">
             <StatusBars rows={[...byCat.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([c, n]) => ({ label: c, available: n.a, standby: n.s, unavailable: n.u }))} />
           </div>
@@ -175,45 +176,44 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">Maintenance KPIs</h2>
           <div className="flex flex-wrap gap-1 text-sm">
-            {[7, 30, 90].map((n) => (
-              <Link key={n} href={link({ days: String(n) })} className={`tab ${n === days ? "tab-on" : ""}`}>{n} days</Link>
-            ))}
-            {[["", "Both areas"], ["U1", "Utility 1"], ["U2", "Utility 2"]].map(([v, l]) => (
-              <Link key={v} href={`/?${new URLSearchParams({ days: String(days), ...(v ? { area: v } : {}) })}`}
+            {[["", "Both Areas"], ["U1", "Utility 1"], ["U2", "Utility 2"]].map(([v, l]) => (
+              <Link key={v} href={`/?${new URLSearchParams({ ...periodParams(per), ...(v ? { area: v } : {}) })}`}
                 className={`tab ${(area ?? "") === v ? "tab-on" : ""}`}>{l}</Link>
             ))}
           </div>
         </div>
+        <PeriodPicker preset={per.preset} from={per.from} to={per.to} today={today} keep={{ area: area ?? undefined }} />
+        <p className="text-sm text-gray-500">{per.label}</p>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatTile label="Breakdowns" value={String(d.fleet.events)} sub={`last ${days} days`} />
-          <StatTile label="Unplanned downtime" value={h(d.fleet.unplannedHours)} />
-          <StatTile label="MTTR" value={h(d.fleet.mttr)} sub="breakdown hours ÷ breakdowns" />
-          <StatTile label="Availability" value={pct(d.fleet.availability === null ? null : d.fleet.availability * 100)} sub="of equipment with downtime" />
+          <StatTile label="Breakdowns" value={String(d.fleet.events)} sub={`${per.days} day${per.days === 1 ? "" : "s"}`} />
+          <StatTile label="Unplanned Downtime" value={h(d.fleet.unplannedHours)} />
+          <StatTile label="MTTR" value={h(d.fleet.mttr)} sub="Breakdown hours ÷ breakdowns" />
+          <StatTile label="Availability" value={pct(d.fleet.availability === null ? null : d.fleet.availability * 100)} sub="Of equipment with downtime" />
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatTile label="PM completion" value={pct(pmPct)} sub={mPeriod?.pm_due ? `${mPeriod.pm_done} of ${mPeriod.pm_due} PM due · target 85%` : "no PM due in this period"}
+          <StatTile label="PM Completion" value={pct(pmPct)} sub={mPeriod?.pm_due ? `${mPeriod.pm_done} of ${mPeriod.pm_due} PM due · target 85%` : "no PM due in this period"}
             tone={pmPct === null ? "default" : pmPct >= 85 ? "ok" : pmPct >= 70 ? "warn" : "crit"} />
-          <StatTile label="Follow-ups on time" value={pct(fuPct)} sub={mPeriod?.fu_due ? `${mPeriod.fu_on_time} of ${mPeriod.fu_due} due · target 90%` : "none due in this period"}
+          <StatTile label="Follow-Ups on Time" value={pct(fuPct)} sub={mPeriod?.fu_due ? `${mPeriod.fu_on_time} of ${mPeriod.fu_due} due · target 90%` : "none due in this period"}
             tone={fuPct === null ? "default" : fuPct >= 90 ? "ok" : fuPct >= 75 ? "warn" : "crit"} />
-          <StatTile label="Open follow-ups" value={String(mPeriod?.fu_open ?? 0)} sub="downtime actions & PM issues, now" tone={mPeriod?.fu_open ? "warn" : "ok"} />
-          <StatTile label="Overdue follow-ups" value={String(mPeriod?.fu_overdue ?? 0)} sub="past their due date" tone={mPeriod?.fu_overdue ? "crit" : "ok"} />
+          <StatTile label="Open Follow-Ups" value={String(mPeriod?.fu_open ?? 0)} sub="Downtime actions & PM issues, now" tone={mPeriod?.fu_open ? "warn" : "ok"} />
+          <StatTile label="Overdue Follow-Ups" value={String(mPeriod?.fu_overdue ?? 0)} sub="Past their due date" tone={mPeriod?.fu_overdue ? "crit" : "ok"} />
         </div>
 
         <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
           <div className="card">
             <div className="mb-2 flex items-baseline justify-between gap-2">
-              <h3 className="font-semibold">PM Completion &amp; Follow-ups by Month</h3>
+              <h3 className="font-semibold">PM Completion &amp; Follow-Ups by Month</h3>
               <Link href="/kpi" className="whitespace-nowrap text-sm text-brand">KPIs →</Link>
             </div>
             <PercentLines labels={monthStarts.map(monthLabel)} empty="No PM or follow-ups due yet in the last 6 months."
               series={[
-                { label: "PM completion", short: "PM", target: 85, values: mMonths.map((m) => ratio(m?.pm_done, m?.pm_due)) },
-                { label: "Follow-ups on time", short: "Follow-ups", target: 90, values: mMonths.map((m) => ratio(m?.fu_on_time, m?.fu_due)) },
+                { label: "PM Completion", short: "PM", target: 85, values: mMonths.map((m) => ratio(m?.pm_done, m?.pm_due)) },
+                { label: "Follow-Ups on Time", short: "Follow-ups", target: 90, values: mMonths.map((m) => ratio(m?.fu_on_time, m?.fu_due)) },
               ]} />
           </div>
           <div className="card">
-            <h3 className="mb-2 font-semibold">Unplanned Downtime per Week (hours)</h3>
+            <h3 className="mb-2 font-semibold">Unplanned Downtime per Week (Hours)</h3>
             <Columns rows={weekly} unit="h" empty="No weeks in this period." />
           </div>
         </div>

@@ -11,7 +11,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
 
   const { key } = await params;
   const sp = req.nextUrl.searchParams;
-  const t = await loadTrend(key, { field: sp.get("field") ?? undefined, asset: sp.get("asset") ?? undefined, days: sp.get("days") ?? undefined });
+  const t = await loadTrend(key, { field: sp.get("field") ?? undefined, asset: sp.get("asset") ?? undefined, days: sp.get("days") ?? undefined, period: sp.get("period") ?? undefined, from: sp.get("from") ?? undefined, to: sp.get("to") ?? undefined });
   if (!t || !t.field) return new NextResponse("Not found", { status: 404 });
 
   const p = t.field.parameter;

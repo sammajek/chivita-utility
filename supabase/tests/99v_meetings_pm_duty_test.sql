@@ -110,9 +110,41 @@ begin
   r := public.scan_duty_location(loc, code, null, null, null, now());
   assert r->>'status' = 'no_gps', 'no gps';
 end $$;
+
+-- QR-only check-in: the on-screen button is refused unless the admin fallback is on
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b3', true);
+do $$ begin
+  begin perform public.check_in('{U1}'); raise exception 'manual check-in must be refused';
+  exception when sqlstate 'P0001' then null; end;
+end $$;
+
+-- office-hours staff (8am–5pm): first scan = arrival, "check_out" = leaving; no shift session is opened.
+-- The test pins Lagos time to 08:10 today (runs on weekdays only).
+reset role;
+create or replace function public.lagos_now() returns timestamp language sql stable
+  as $f$ select (now() at time zone 'Africa/Lagos')::date + time '08:10' $f$;
+update public.profiles set work_pattern = 'office' where email = 'mtgop2@test.local';
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b3', true);
+do $$
+declare loc uuid := (select v::uuid from t_x where k = 'loc'); code text := (select v from t_x where k = 'code'); r jsonb;
+begin
+  if extract(isodow from now() at time zone 'Africa/Lagos') > 5 then return; end if;
+  begin perform public.scan_duty_location(loc, code, 6.50027, 3.3500, 15, now(), 'check_out'); raise exception 'check-out before arrival must fail';
+  exception when sqlstate 'P0001' then null; end;
+  r := public.scan_duty_location(loc, code, 6.50027, 3.3500, 15, now());
+  assert r->>'purpose' = 'check_in' and r->>'status' = 'inside', format('arrival: %s', r);
+  r := public.scan_duty_location(loc, code, 6.50027, 3.3500, 15, now());
+  assert r->>'purpose' = 'presence', format('second scan is presence: %s', r);
+  r := public.scan_duty_location(loc, code, 6.50027, 3.3500, 15, now(), 'check_out');
+  assert r->>'purpose' = 'check_out', format('leaving: %s', r);
+  assert not exists (select 1 from public.duty_sessions where profile_id = auth.uid()), 'office staff are not put on a shift';
+  r := public.scan_duty_location(loc, code, 6.50027, 3.3500, 15, now(), 'shift');
+  assert r->>'purpose' = 'shift_check_in' and exists (select 1 from public.duty_sessions where profile_id = auth.uid()), 'covering a shift';
+end $$;
 reset role;
 do $$ begin
   assert (select count(*) from public.flags where kind = 'duty_scan_suspect') = 2, 'two doubtful scans flagged';
-  assert (select count(*) from public.duty_scans) = 3, 'all scans recorded with server time';
+  assert (select count(*) from public.duty_scans where profile_id = '00000000-0000-0000-0000-0000000000b2') = 3, 'all scans recorded with server time';
 end $$;
 rollback;

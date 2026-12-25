@@ -39,9 +39,9 @@ export default async function AdhocPage({ searchParams }: { searchParams: Promis
       </div>
       <div className="flex flex-wrap gap-2 text-sm">
         <Link href={`/pm/adhoc?${new URLSearchParams(sp.show ? { show: sp.show } : {})}`} className={`tab ${!sp.mine ? "tab-on" : ""}`}>Everyone</Link>
-        <Link href={qs({ mine: "1" })} className={`tab ${sp.mine ? "tab-on" : ""}`}>Assigned to me</Link>
+        <Link href={qs({ mine: "1" })} className={`tab ${sp.mine ? "tab-on" : ""}`}>Assigned to Me</Link>
         <Link href={`/pm/adhoc?${new URLSearchParams(sp.mine ? { mine: "1" } : {})}`} className={`tab ${sp.show !== "closed" ? "tab-on" : ""}`}>Open</Link>
-        <Link href={qs({ show: "closed" })} className={`tab ${sp.show === "closed" ? "tab-on" : ""}`}>Completed / cancelled</Link>
+        <Link href={qs({ show: "closed" })} className={`tab ${sp.show === "closed" ? "tab-on" : ""}`}>Completed / Cancelled</Link>
       </div>
 
       {isEng && (
@@ -50,11 +50,11 @@ export default async function AdhocPage({ searchParams }: { searchParams: Promis
           <ActionForm action={createAdhoc} submit="Create and assign" className="mt-3 grid gap-2 sm:grid-cols-3">
             <input name="title" className="input py-2 sm:col-span-3" placeholder="Task, e.g. Replace leaking gasket on CW pump 2 strainer" required minLength={3} />
             <textarea name="details" rows={2} className="input sm:col-span-3" placeholder="Details / safety notes (optional)" />
-            <select name="asset_id" className="input py-2" defaultValue=""><option value="">Equipment (optional)</option>{((assets ?? []) as { id: string; code: string; name: string }[]).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select>
+            <select name="asset_id" className="input py-2" defaultValue=""><option value="">Equipment (Optional)</option>{((assets ?? []) as { id: string; code: string; name: string }[]).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select>
             <select name="assigned_to" className="input py-2" required defaultValue=""><option value="">Assign to…</option>{people.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select>
             <label className="block"><span className="sr-only">Due date</span><input type="date" name="due_date" min={today} className="input py-2" required /></label>
             <select name="priority" className="input py-2" defaultValue="normal"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option><option value="low">Low</option></select>
-            <select name="area" className="input py-2" defaultValue=""><option value="">Area (from equipment)</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
+            <select name="area" className="input py-2" defaultValue=""><option value="">Area (from Equipment)</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
           </ActionForm>
         </details>
       )}
@@ -79,14 +79,14 @@ export default async function AdhocPage({ searchParams }: { searchParams: Promis
                 {r.status === "open" && mine && (
                   <ActionForm action={completeAdhoc} submit="Complete task" className="grid gap-2 border-t pt-2 sm:grid-cols-3">
                     <input type="hidden" name="id" value={r.id} />
-                    <select name="result" className="input py-2" required defaultValue=""><option value="">Result…</option><option value="done_ok">√ Done, no issue</option><option value="done_not_ok">X Done, issue found</option></select>
+                    <select name="result" className="input py-2" required defaultValue=""><option value="">Result…</option><option value="done_ok">√ Done, No Issue</option><option value="done_not_ok">X Done, Issue Found</option></select>
                     <input name="note" className="input py-2 sm:col-span-2" placeholder="What was done / issue found (required for X)" />
                   </ActionForm>
                 )}
                 {r.status === "open" && !mine && <p className="text-xs text-gray-500">Only {r.assignee.full_name} can complete this task.</p>}
                 {r.status === "open" && (isEng || r.recorded_by_id === profile.id) && (
                   <details className="text-sm">
-                    <summary className="cursor-pointer text-gray-500">Reassign, new due date or cancel</summary>
+                    <summary className="cursor-pointer text-gray-500">Reassign, New Due Date or Cancel</summary>
                     <ActionForm action={changeAdhoc} submit="Save" className="mt-2 grid gap-2 sm:grid-cols-3">
                       <input type="hidden" name="id" value={r.id} />
                       <select name="assigned_to" defaultValue={r.assigned_to} className="input py-2">{people.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select>

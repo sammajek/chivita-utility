@@ -14,9 +14,9 @@ export const dynamic = "force-dynamic";
 const TYPES = ["Pressure gauge", "Safety relief valve", "Flowmeter", "Temperature transmitter", "Pressure transmitter", "Level transmitter", "Analyser", "Energy meter", "Other"];
 const STATE: Record<CalState, { text: string; cls: string }> = {
   overdue: { text: "Overdue", cls: "bg-red-100 text-crit" },
-  due_soon: { text: "Due soon", cls: "bg-amber-100 text-warn" },
-  ok: { text: "In date", cls: "bg-green-100 text-ok" },
-  unknown: { text: "No date", cls: "bg-gray-100 text-gray-600" },
+  due_soon: { text: "Due Soon", cls: "bg-amber-100 text-warn" },
+  ok: { text: "In Date", cls: "bg-green-100 text-ok" },
+  unknown: { text: "No Date", cls: "bg-gray-100 text-gray-600" },
 };
 
 interface Instrument {
@@ -53,17 +53,17 @@ export default async function CalibrationPage() {
         <p className="page-sub">Calibration register: next due = last calibration + interval. Flags {warnDays} days before the due date.</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="In date" value={inDate === null ? "–" : `${inDate}%`} sub={`${count("ok") + count("due_soon")} of ${instruments.length}`} tone="ok" />
+        <StatTile label="In Date" value={inDate === null ? "–" : `${inDate}%`} sub={`${count("ok") + count("due_soon")} of ${instruments.length}`} tone="ok" />
         <StatTile label="Overdue" value={String(count("overdue"))} tone={count("overdue") ? "crit" : "default"} />
         <StatTile label={`Due in ${warnDays} days`} value={String(count("due_soon"))} tone={count("due_soon") ? "warn" : "default"} />
-        <StatTile label="No date yet" value={String(count("unknown"))} />
+        <StatTile label="No Date Yet" value={String(count("unknown"))} />
       </div>
       {instruments.some((i) => i.is_demo) && (
         <p className="text-xs font-semibold text-purple-700">The instruments tagged DEMO- are examples. Add your real instrument list below (or send it to be imported).</p>
       )}
 
       <GridList cols="minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.2fr) 5.5rem 6.5rem 6.5rem 7.5rem"
-        head={[{ label: "Instrument" }, { label: "Type" }, { label: "Location / range" }, { label: "Interval" }, { label: "Last" }, { label: "Next due" }, { label: "Status" }]}
+        head={[{ label: "Instrument" }, { label: "Type" }, { label: "Location / Range" }, { label: "Interval" }, { label: "Last" }, { label: "Next Due" }, { label: "Status" }]}
         empty="No instruments yet.">
         {withState.map(({ i, st }) => (
           <GridRow key={i.id} cells={[
@@ -84,7 +84,7 @@ export default async function CalibrationPage() {
                 <ul className="space-y-1 text-sm">
                   {history.filter((c) => c.instrument_id === i.id).map((c) => (
                     <li key={c.id} className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span>{c.calibrated_on} · <b className={c.result === "fail" ? "text-crit" : ""}>{c.result}</b>{c.certificate_no && ` · ${c.certificate_no}`}{c.vendor && ` · ${c.vendor}`}{c.notes && <span className="text-gray-600"> · {c.notes}</span>}</span>
+                      <span>{c.calibrated_on} · <b className={`capitalize ${c.result === "fail" ? "text-crit" : ""}`}>{c.result}</b>{c.certificate_no && ` · ${c.certificate_no}`}{c.vendor && ` · ${c.vendor}`}{c.notes && <span className="text-gray-600"> · {c.notes}</span>}</span>
                       {canEdit && (
                         <details className="text-xs"><summary className="cursor-pointer text-gray-500">Void</summary>
                           <ActionForm action={voidCalibration} submit="Void" className="mt-1 flex gap-2">
@@ -99,7 +99,7 @@ export default async function CalibrationPage() {
               )}
               {canEdit && (
                 <details className="text-sm">
-                  <summary className="cursor-pointer text-gray-500">Retire this instrument (removed or replaced)</summary>
+                  <summary className="cursor-pointer text-gray-500">Retire This Instrument (Removed or Replaced)</summary>
                   <ActionForm action={retireInstrument} submit="Retire" className="mt-2 flex flex-wrap items-center gap-2">
                     <input type="hidden" name="id" value={i.id} />
                     <input name="reason" required minLength={5} className="input max-w-md py-2" placeholder="Reason (e.g. replaced by PG-BLR04-02)" />
@@ -111,7 +111,7 @@ export default async function CalibrationPage() {
                   <input type="hidden" name="instrument_id" value={i.id} />
                   <label className="block"><span className="text-xs text-gray-600">Calibrated on</span><input type="date" name="calibrated_on" max={today} defaultValue={today} required className="input" /></label>
                   <label className="block"><span className="text-xs text-gray-600">Result</span>
-                    <select name="result" className="input"><option value="pass">Pass</option><option value="adjusted">Adjusted, then pass</option><option value="fail">Fail (remove / replace)</option></select></label>
+                    <select name="result" className="input"><option value="pass">Pass</option><option value="adjusted">Adjusted, Then Pass</option><option value="fail">Fail (Remove / Replace)</option></select></label>
                   <label className="block"><span className="text-xs text-gray-600">Certificate no.</span><input name="certificate_no" className="input" /></label>
                   <label className="block"><span className="text-xs text-gray-600">Vendor</span><input name="vendor" className="input" /></label>
                   <label className="block sm:col-span-2"><span className="text-xs text-gray-600">Notes</span><input name="notes" className="input" /></label>
@@ -129,7 +129,7 @@ export default async function CalibrationPage() {
             <input name="tag" required className="input" placeholder="Tag (e.g. PG-BLR01-01)" />
             <input name="description" required className="input sm:col-span-2" placeholder="Description" />
             <select name="instrument_type" className="input">{TYPES.map((t) => <option key={t}>{t}</option>)}</select>
-            <select name="asset_id" className="input" defaultValue=""><option value="">Equipment (optional)</option>{(assets ?? []).map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</select>
+            <select name="asset_id" className="input" defaultValue=""><option value="">Equipment (Optional)</option>{(assets ?? []).map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</select>
             <select name="area" className="input" defaultValue="U1"><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
             <input name="location" className="input" placeholder="Location" />
             <input name="range_text" className="input" placeholder="Range / set point" />

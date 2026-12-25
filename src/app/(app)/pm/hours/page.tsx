@@ -15,10 +15,10 @@ interface Row {
 
 const STATUS: Record<Row["status"], { text: string; cls: string }> = {
   ok: { text: "OK", cls: "bg-green-100 text-ok" },
-  due_soon: { text: "Due soon", cls: "bg-amber-100 text-warn" },
+  due_soon: { text: "Due Soon", cls: "bg-amber-100 text-warn" },
   overdue: { text: "Overdue", cls: "bg-red-100 text-crit font-semibold" },
-  no_baseline: { text: "Last service needed", cls: "bg-amber-100 text-warn" },
-  no_counter: { text: "No hours logged", cls: "bg-gray-100 text-gray-600" },
+  no_baseline: { text: "Last Service Needed", cls: "bg-amber-100 text-warn" },
+  no_counter: { text: "No Hours Logged", cls: "bg-gray-100 text-gray-600" },
 };
 const n0 = (v: number | null) => (v === null ? "–" : Math.round(Number(v)).toLocaleString());
 
@@ -96,8 +96,8 @@ export default async function HoursCrossCheck({ searchParams }: { searchParams: 
             <ActionForm action={saveServices} submit="Save services" readOnly={!canEdit} className="space-y-2">
               <div className="table-wrap">
                 <table className="data-table min-w-[720px] text-sm">
-                  <thead><tr><th>Service</th><th>Status</th><th className="num">Last service</th><th className="num">Due at</th><th className="num">Hours left</th>
-                    {canEdit && <th>Record a service: hours · date</th>}</tr></thead>
+                  <thead><tr><th>Service</th><th>Status</th><th className="num">Last Service</th><th className="num">Due at</th><th className="num">Hours Left</th>
+                    {canEdit && <th>Record a Service: Hours · Date</th>}</tr></thead>
                   <tbody>
                     {mine.map((r) => (
                       <tr key={r.interval_id}>
@@ -110,7 +110,7 @@ export default async function HoursCrossCheck({ searchParams }: { searchParams: 
                           <td>
                             <input type="hidden" name="interval_id" value={r.interval_id} />
                             <div className="flex gap-1">
-                              <input name={`hours_${r.interval_id}`} inputMode="decimal" placeholder="hours" className="input w-28 py-1.5" />
+                              <input name={`hours_${r.interval_id}`} inputMode="decimal" placeholder="Hours" className="input w-28 py-1.5" />
                               <input name={`date_${r.interval_id}`} type="date" max={today} className="input w-40 py-1.5" />
                             </div>
                           </td>

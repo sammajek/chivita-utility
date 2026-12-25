@@ -73,7 +73,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
             </ul>
             <div className="grid gap-2 sm:grid-cols-2">
               <select name="add_person" className="input py-2" defaultValue="">
-                <option value="">Add a person who attended…</option>
+                <option value="">Add a Person Who Attended…</option>
                 {people.filter((p) => !attendance.some((a) => a.profile_id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
               </select>
               <input name="guests" defaultValue={mt.guests ?? ""} className="input py-2" placeholder="Guests not on the app (names, company)" />
@@ -89,7 +89,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
             <input type="hidden" name="start_time" value={mt.start_time ?? ""} />
             <label className="block text-sm"><span className="text-xs font-medium text-gray-600">Agenda</span>
               <textarea name="agenda" defaultValue={mt.agenda ?? ""} rows={3} className="input" /></label>
-            <label className="block text-sm"><span className="text-xs font-medium text-gray-600">Discussion / decisions</span>
+            <label className="block text-sm"><span className="text-xs font-medium text-gray-600">Discussion / Decisions</span>
               <textarea name="minutes" defaultValue={mt.minutes ?? ""} rows={8} className="input" placeholder="Key points discussed and decisions taken. Add each follow-up as an action below." /></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="finalise" value="1" className="h-5 w-5" /> Finalise and lock the minutes</label>
           </section>
@@ -97,7 +97,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
       ) : (
         <>
           <section className="card text-sm">
-            <h2 className="mb-1 font-semibold">Attendance ({present.length} of {attendance.length} present)</h2>
+            <h2 className="mb-1 font-semibold">Attendance ({present.length} of {attendance.length} Present)</h2>
             <p><b>Present:</b> {present.map((a) => a.person.full_name).join(", ") || "—"}</p>
             <p><b>Apologies:</b> {attendance.filter((a) => a.status === "apology").map((a) => a.person.full_name).join(", ") || "—"}</p>
             <p><b>Absent:</b> {attendance.filter((a) => a.status === "absent").map((a) => a.person.full_name).join(", ") || "—"}</p>
@@ -110,7 +110,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
           </section>
           {!draft && can(profile, "engineer_tasks") && (
             <details className="no-print card text-sm">
-              <summary className="cursor-pointer">Reopen the minutes for changes</summary>
+              <summary className="cursor-pointer">Reopen the Minutes for Changes</summary>
               <ActionForm action={reopenMeeting} submit="Reopen" className="mt-2 flex flex-wrap gap-2">
                 <input type="hidden" name="id" value={mt.id} />
                 <input name="reason" required minLength={5} className="input max-w-md py-2" placeholder="Reason (recorded in the audit trail)" />
@@ -125,7 +125,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
         {actions.length === 0 ? <p className="text-sm text-gray-500">No actions yet.</p> : (
           <div className="table-wrap">
             <table className="data-table text-sm">
-              <thead><tr><th>#</th><th>Action</th><th>Responsible</th><th>Date of closure</th><th>Status</th></tr></thead>
+              <thead><tr><th>#</th><th>Action</th><th>Responsible</th><th>Date of Closure</th><th>Status</th></tr></thead>
               <tbody>{actions.map((a, i) => (
                 <tr key={a.id}>
                   <td>{i + 1}</td>
@@ -135,7 +135,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
                   <td className={`whitespace-nowrap ${a.status === "open" && a.due_date < today ? "font-semibold text-crit" : ""}`}>{a.due_date}{a.status === "open" && a.due_date < today ? " · overdue" : ""}</td>
                   <td className="whitespace-nowrap">{a.status === "done" ? <span className="text-ok">Done</span> : a.status === "cancelled" ? "Cancelled" : (
                     (a.owner_id === profile.id || can(profile, "engineer_tasks") || mt.chair_id === profile.id) ? (
-                      <details className="no-print"><summary className="cursor-pointer text-warn">Open · close…</summary>
+                      <details className="no-print"><summary className="cursor-pointer text-warn">Open · Close…</summary>
                         <ActionForm action={closeAction} submit="Save" className="mt-1 space-y-1">
                           <input type="hidden" name="id" value={a.id} /><input type="hidden" name="meeting_id" value={mt.id} />
                           <select name="status" className="input py-1 text-xs"><option value="done">Done</option><option value="cancelled">Cancelled</option></select>
@@ -153,7 +153,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
             <input name="description" className="input py-2 sm:col-span-4" placeholder="Action to be taken" required minLength={3} />
             <select name="owner_id" className="input py-2" required defaultValue=""><option value="">Responsible…</option>{people.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select>
             <label className="block"><span className="sr-only">Date of closure</span><input type="date" name="due_date" min={today} className="input py-2" required /></label>
-            <select name="priority" className="input py-2" defaultValue="normal"><option value="normal">Normal priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
+            <select name="priority" className="input py-2" defaultValue="normal"><option value="normal">Normal Priority</option><option value="high">High Priority</option><option value="low">Low Priority</option></select>
           </ActionForm>
         )}
       </section>

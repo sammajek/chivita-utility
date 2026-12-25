@@ -1,52 +1,75 @@
 import Link from "next/link";
 import { requireProfile, can } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatLagos } from "@/lib/time";
+import { formatLagos, lagosDate } from "@/lib/time";
+import { loadDowntimeList, type DowntimeSearch } from "@/lib/data/downtime-list";
+import { PeriodPicker } from "@/components/PeriodPicker";
+import { StatTile } from "@/components/BarList";
+import { periodParams } from "@/lib/period";
 import { hoursInPeriod } from "@/lib/kpi";
 import { DemoBadge } from "@/components/StatusBadge";
 
 export const dynamic = "force-dynamic";
-
-interface Ev {
-  id: string; event_no: string; start_at: string; end_at: string | null; override_hours: number | null; shift: string;
-  downtime_type: string; failure_category: string; failure_mode: string; status: string; rca_required: boolean;
-  rca_reason: string | null; followup_stage: string | null; is_demo: boolean; asset: { code: string; name: string } | null; rcas: { id: string; rca_no: string }[];
-}
 
 const FU_LABEL: Record<string, string> = { containment: "Contained", further_action: "Further action", resolved: "Resolved" };
 const FU_STYLE: Record<string, string> = {
   containment: "bg-amber-100 text-warn", further_action: "bg-blue-100 text-brand", resolved: "bg-green-100 text-ok",
 };
 
-export default async function DowntimePage({ searchParams }: { searchParams: Promise<{ saved?: string; open?: string }> }) {
+export default async function DowntimePage({ searchParams }: { searchParams: Promise<DowntimeSearch & { saved?: string }> }) {
   const profile = await requireProfile();
   const sp = await searchParams;
   const supabase = await createClient();
-  let q = supabase
-    .from("downtime_events")
-    .select("id, event_no, start_at, end_at, override_hours, shift, downtime_type, failure_category, failure_mode, status, rca_required, rca_reason, followup_stage, is_demo, asset:assets(code, name), rcas(id, rca_no)")
-    .is("voided_at", null)
-    .order("start_at", { ascending: false })
-    .limit(200);
-  if (sp.open) q = q.neq("status", "Closed");
-  const { data } = await q;
-  const events = (data ?? []) as unknown as Ev[];
+  const [{ period, rows: events, truncated }, { data: typeRows }] = await Promise.all([
+    loadDowntimeList(sp),
+    supabase.from("downtime_causes").select("downtime_type"),
+  ]);
+  const types = [...new Set(((typeRows ?? []) as { downtime_type: string }[]).map((t) => t.downtime_type))].sort();
   const canLog = can(profile, "enter_records") && profile.active;
   const canRca = can(profile, "engineer_tasks");
+  const keep = { area: sp.area, type: sp.type, q: sp.q };
+  const filterQs = new URLSearchParams(Object.entries({ ...periodParams(period), ...keep, ...(sp.open ? { open: "1" } : {}) }).filter(([, v]) => v) as [string, string][]);
+  const total = events.reduce((t, e) => t + hoursInPeriod(e as never, new Date(0), new Date(8.64e15)), 0);
+  const unplanned = events.filter((e) => /unplanned|breakdown/i.test(e.downtime_type));
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="page-title">Downtime Log &amp; Analysis</h1>
-          <Link href={sp.open ? "/downtime" : "/downtime?open=1"} className="text-sm text-brand">{sp.open ? "Show all" : "Open events only"}</Link>
+          <p className="page-sub">{sp.open ? "All open events, whatever the date" : period.label}</p>
         </div>
-        {canLog && <Link href="/downtime/new" className="btn-primary">+ Log downtime</Link>}
+        <div className="flex flex-wrap gap-2">
+          <a href={`/downtime/csv?${filterQs}`} className="btn-secondary">Download CSV (Excel)</a>
+          {canLog && <Link href="/downtime/new" className="btn-primary">+ Log Downtime</Link>}
+        </div>
       </div>
       {sp.saved && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-ok">Saved.</p>}
+      {!sp.open && <PeriodPicker preset={period.preset} from={period.from} to={period.to} today={lagosDate(new Date())} keep={keep} />}
+      <form className="no-print flex flex-wrap items-end gap-2">
+        {Object.entries(periodParams(period)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+        <label className="text-xs font-medium text-gray-600">Area
+          <select name="area" defaultValue={sp.area ?? ""} className="input mt-1 py-2"><option value="">Both Areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>
+        </label>
+        <label className="text-xs font-medium text-gray-600">Downtime Type
+          <select name="type" defaultValue={sp.type ?? ""} className="input mt-1 py-2"><option value="">All Types</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+        </label>
+        <label className="text-xs font-medium text-gray-600">Search
+          <input name="q" defaultValue={sp.q ?? ""} placeholder="Event, equipment, failure…" className="input mt-1 py-2" />
+        </label>
+        <label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" name="open" value="1" defaultChecked={!!sp.open} className="h-5 w-5" /> Open events only</label>
+        <button className="btn-secondary py-2">Filter</button>
+      </form>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatTile label="Events" value={String(events.length)} />
+        <StatTile label="Total Hours" value={total.toFixed(1)} />
+        <StatTile label="Unplanned Events" value={String(unplanned.length)} />
+        <StatTile label="Still Open" value={String(events.filter((e) => e.status !== "Closed").length)} tone={events.some((e) => e.status !== "Closed") ? "warn" : "ok"} />
+      </div>
+      {truncated && <p className="text-sm text-warn">Showing the latest 2,000 events: narrow the period to see older ones.</p>}
       <div className="table-wrap">
         <table className="data-table min-w-[960px]">
-          <thead><tr><th>Event</th><th>Start</th><th>Equipment</th><th>Type / failure</th><th className="num">Hours</th><th>Status</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Event</th><th>Start</th><th>Equipment</th><th>Type / Failure</th><th className="num">Hours</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>
             {events.map((e) => {
               const hrs = hoursInPeriod(e as never, new Date(0), new Date(8.64e15));
@@ -63,7 +86,7 @@ export default async function DowntimePage({ searchParams }: { searchParams: Pro
                       {e.followup_stage && <span className={`rounded px-2 py-0.5 text-xs font-semibold ${FU_STYLE[e.followup_stage]}`}>{FU_LABEL[e.followup_stage]}</span>}
                       {e.rca_required && (e.rcas.length
                         ? <Link href={`/rca/${e.rcas[0].id}`} className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-brand">{e.rcas[0].rca_no}</Link>
-                        : <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-crit" title={e.rca_reason ?? ""}>RCA required</span>)}
+                        : <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-crit" title={e.rca_reason ?? ""}>RCA Required</span>)}
                     </div>
                   </td>
                   <td className="whitespace-nowrap text-sm">
@@ -74,7 +97,7 @@ export default async function DowntimePage({ searchParams }: { searchParams: Pro
                 </tr>
               );
             })}
-            {events.length === 0 && <tr><td colSpan={7} className="text-gray-500">No downtime events.</td></tr>}
+            {events.length === 0 && <tr><td colSpan={7} className="text-gray-500">No downtime events in this period.</td></tr>}
           </tbody>
         </table>
       </div>

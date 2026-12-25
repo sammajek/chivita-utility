@@ -3,9 +3,9 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { HANDOVER_GROUPS, summarise, type GroupStatus, type HandoverContent, type MachineItem, type MachineStatus } from "@/lib/handover";
+import { HANDOVER_GROUPS, handoverProblems, summarise, type GroupStatus, type HandoverContent, type MachineItem, type MachineStatus } from "@/lib/handover";
 
-export interface Msg { ok?: string; error?: string }
+export interface Msg { ok?: string; error?: string; missing?: string[] }
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 /** Ticked machines for a prefix: fields `<prefix>:<code>` = status, `<prefix>-name:<code>` = name. */
@@ -38,7 +38,10 @@ export async function submitHandover(_p: Msg, f: FormData): Promise<Msg> {
     wtp: {
       raw_running: s(f, "wtp:raw_count"), treated_running: s(f, "wtp:treated_count"),
       raw_count: s(f, "wtp:raw_count"), treated_count: s(f, "wtp:treated_count"),
-      ph_raw: s(f, "wtp:ph_raw"), ph_treated: s(f, "wtp:ph_treated"),
+      ph_raw: s(f, "wtp:ph_raw").replace(",", "."), ph_treated: s(f, "wtp:ph_treated").replace(",", "."),
+      ph_raw_photo: s(f, "wtp:ph_raw_photo") || undefined, ph_treated_photo: s(f, "wtp:ph_treated_photo") || undefined,
+      ph_raw_source: (s(f, "wtp:ph_raw_source") || undefined) as "ocr" | "manual" | undefined,
+      ph_treated_source: (s(f, "wtp:ph_treated_source") || undefined) as "ocr" | "manual" | undefined,
       standby: wtpSum ? wtpSum.standby : s(f, "wtp:standby"),
       ph: "", raw_level: s(f, "wtp:raw_level").replace("%", "").trim(), treated_level: s(f, "wtp:treated_level").replace("%", "").trim(),
       faults: wtpSum ? wtpSum.faults : s(f, "wtp:faults"),
@@ -47,6 +50,8 @@ export async function submitHandover(_p: Msg, f: FormData): Promise<Msg> {
     caustic: s(f, "caustic"),
     checklist: Object.fromEntries(items.map((item, i) => [item, { answer: (s(f, `ck:${i}`) || "") as "yes" | "no" | "na", note: s(f, `cn:${i}`) || undefined }])),
   };
+  const problems = handoverProblems(content, { ph_raw: content.wtp.ph_raw_photo, ph_treated: content.wtp.ph_treated_photo });
+  if (problems.length) return { error: `Complete every figure before submitting (${problems.length} missing):`, missing: problems };
   const missing = items.filter((_, i) => !s(f, `ck:${i}`)).length;
   if (missing) return { error: `Answer every checklist item (${missing} left).` };
   if (items.some((_, i) => s(f, `ck:${i}`) === "no" && s(f, `cn:${i}`).length < 3)) return { error: 'Add a note for every item answered "No".' };

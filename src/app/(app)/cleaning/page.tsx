@@ -65,12 +65,12 @@ export default async function CleaningPage({ searchParams }: { searchParams: Pro
 
       <div className="card flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Link href={`/cleaning?week=${addDays(week, -7)}`} className="btn-secondary px-3 py-2 text-sm" aria-label="Previous week">←</Link>
+          <Link href={`/cleaning?week=${addDays(week, -7)}`} className="btn-secondary px-3 py-2 text-sm" aria-label="Previous Week">←</Link>
           <div className="text-center">
             <div className="font-semibold">{pmPeriodLabel("weekly", week)}</div>
             <div className="text-xs text-gray-500">{week === current ? "This week" : "Past week"}</div>
           </div>
-          {week < current ? <Link href={`/cleaning?week=${addDays(week, 7)}`} className="btn-secondary px-3 py-2 text-sm" aria-label="Next week">→</Link>
+          {week < current ? <Link href={`/cleaning?week=${addDays(week, 7)}`} className="btn-secondary px-3 py-2 text-sm" aria-label="Next Week">→</Link>
             : <span className="px-3 py-2 text-gray-300">→</span>}
         </div>
         {signed ? (
@@ -81,10 +81,10 @@ export default async function CleaningPage({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatTile label="This week" value={`${checks.filter((x) => x.result === "done").length}/${perWeek}`} sub="activities done" />
-        <StatTile label="Last 8 weeks" value={cleaningCompliance(perWeek * 8, total) === null ? "–" : `${cleaningCompliance(perWeek * 8, total)}%`}
-          sub="done ÷ expected (5 zones × 3 activities a week)" />
-        <StatTile label="Weeks signed off" value={`${history.filter((h) => h.signed).length}/8`} />
+        <StatTile label="This Week" value={`${checks.filter((x) => x.result === "done").length}/${perWeek}`} sub="Activities done" />
+        <StatTile label="Last 8 Weeks" value={cleaningCompliance(perWeek * 8, total) === null ? "–" : `${cleaningCompliance(perWeek * 8, total)}%`}
+          sub="Done ÷ expected (5 zones × 3 activities a week)" />
+        <StatTile label="Weeks Signed Off" value={`${history.filter((h) => h.signed).length}/8`} />
       </div>
 
       <CleaningForm key={week} zones={zones} activities={activities} checks={checks} names={names} weekStart={week} canEnter={canEnter} />
@@ -100,7 +100,7 @@ export default async function CleaningPage({ searchParams }: { searchParams: Pro
               <div key={zn.id} className="space-y-2 py-3">
                 <p className="text-sm"><b>{DAY[zn.day_of_week] ?? ""}</b> · {zn.name}
                   {first && (n > 0 ? <span className="ml-2 rounded bg-green-100 px-1.5 text-xs font-semibold text-ok">{n} photo{n > 1 ? "s" : ""}</span>
-                    : <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs font-semibold text-warn">photo needed</span>)}</p>
+                    : <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs font-semibold text-warn">Photo Needed</span>)}</p>
                 {first ? <EvidenceList entityType="cleaning" entityId={first.id} canAdd={canEnter} />
                   : <p className="text-xs text-gray-500">Record the cleaning for this zone first, then add photos.</p>}
               </div>
@@ -140,7 +140,7 @@ export default async function CleaningPage({ searchParams }: { searchParams: Pro
       <div className="card overflow-x-auto">
         <h2 className="mb-2 font-semibold">Last 8 Weeks</h2>
         <table className="data-table w-full text-sm">
-          <thead><tr><th>Week</th><th className="num">Done</th><th className="num">Compliance</th><th className="center">Sign-off</th></tr></thead>
+          <thead><tr><th>Week</th><th className="num">Done</th><th className="num">Compliance</th><th className="center">Sign-Off</th></tr></thead>
           <tbody>
             {history.map((h) => (
               <tr key={h.w}>

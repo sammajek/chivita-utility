@@ -75,8 +75,8 @@ export function EvidenceUpload({ entityType, entityId, label = "Add photo / docu
   return (
     <div className="flex flex-wrap items-center gap-2">
       {docTypes && (
-        <select value={docType} onChange={(e) => setDocType(e.target.value)} className="input w-48 py-2" aria-label="Document type">
-          <option value="">Document type…</option>
+        <select value={docType} onChange={(e) => setDocType(e.target.value)} className="input w-48 py-2" aria-label="Document Type">
+          <option value="">Document Type…</option>
           {DOC_TYPES.map((d) => <option key={d}>{d}</option>)}
         </select>
       )}

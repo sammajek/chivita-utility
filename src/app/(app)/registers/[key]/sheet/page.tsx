@@ -59,7 +59,7 @@ export default async function SheetPage({ params, searchParams }: { params: Prom
           <PrintButton />
         </div>
       </div>
-      {readings.some((r) => r.is_demo) && <p className="text-sm font-semibold text-purple-700">Contains DEMO data</p>}
+      {readings.some((r) => r.is_demo) && <p className="text-sm font-semibold text-purple-700">Contains DEMO Data</p>}
 
       {sections.map((s) => {
         const keys = slotKeys(s.slot_kind, s.slot_times);

@@ -36,7 +36,7 @@ function ResultPicker({ taskId, sel, onPick, allowPending, minDate }: { taskId: 
         ))}
       </div>
       {sel === "pending" && (
-        <label className="mt-2 block text-sm"><span className="text-xs font-medium text-gray-600">Will be done by *</span>
+        <label className="mt-2 block text-sm"><span className="text-xs font-medium text-gray-600">Will Be Done by *</span>
           <input type="date" name={`d:${taskId}`} required min={minDate} className="input" /></label>
       )}
       {sel && sel !== "done_ok" && (
@@ -82,7 +82,7 @@ export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, 
                 )}
               </div>
               {LONG.includes(t.frequency) && t.asset && !ex && canEnter && (
-                <span className="text-xs font-semibold text-brand">Scan {t.asset.code}’s label at the machine before completing</span>
+                <span className="text-xs font-semibold text-brand">Scan {t.asset.code}’s Label at the Machine Before Completing</span>
               )}
               {t.assignee && (
                 <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${t.assigned_to === profileId ? "bg-blue-50 text-brand" : "bg-gray-100 text-gray-600"}`}>
@@ -127,12 +127,12 @@ export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, 
                 </span>
                 <span className="text-xs text-gray-500">by {ex.recorded_by_id ? names[ex.recorded_by_id] ?? "—" : "—"}</span>
                 {ex.is_demo && <DemoBadge />}
-                {ex.site_verified && <span className="rounded bg-blue-50 px-1.5 text-xs font-semibold text-brand">✓ verified at machine</span>}
+                {ex.site_verified && <span className="rounded bg-blue-50 px-1.5 text-xs font-semibold text-brand">✓ Verified at Machine</span>}
                 {ex.note && <span className="text-xs text-gray-600">“{ex.note}”</span>}
                 {canEnter && t.asset?.criticality === "A" && LONG.includes(t.frequency) && ["done_ok", "done_not_ok"].includes(ex.result) && !photos.includes(ex.id) && (
                   <div className="w-full rounded-lg bg-amber-50 p-2">
-                    <p className="mb-1 text-xs font-semibold text-warn">Critical equipment: attach a photo of the work (required)</p>
-                    <EvidenceUpload entityType="pm_completion" entityId={ex.id} label="Add photo" />
+                    <p className="mb-1 text-xs font-semibold text-warn">Critical Equipment: Attach a Photo of the Work (Required)</p>
+                    <EvidenceUpload entityType="pm_completion" entityId={ex.id} label="Add Photo" />
                   </div>
                 )}
               </div>

@@ -34,7 +34,7 @@ export function VisitForm({ point, code, name, checks }: { point: string; code: 
       <div className="card space-y-3 border-green-300">
         <p className="section-title text-ok">✓ Round Recorded at {name}</p>
         <p className="text-sm text-gray-600">Add a photo if there is something to show (optional).</p>
-        <EvidenceUpload entityType="patrol_visit" entityId={s.visitId} label="Add photo" />
+        <EvidenceUpload entityType="patrol_visit" entityId={s.visitId} label="Add Photo" />
       </div>
     );
   }
@@ -70,7 +70,7 @@ export function AreaPicker({ area, label }: { area?: string | null; label?: stri
   return (
     <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
       <select name="area" value={v} onChange={(e) => setV(e.target.value)} className="input" aria-label="Area">
-        <option value="U1">Utility 1</option><option value="U2">Utility 2</option><option value="other">Other area…</option>
+        <option value="U1">Utility 1</option><option value="U2">Utility 2</option><option value="other">Other Area…</option>
       </select>
       {v === "other" && <input name="area_label" required minLength={2} defaultValue={label ?? ""} placeholder="Area name (e.g. Tank farm)" className="input" />}
     </div>
