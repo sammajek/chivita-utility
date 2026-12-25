@@ -48,7 +48,7 @@ export function VisitForm({ point, code, name, checks }: { point: string; code: 
             <span className="text-sm">{c}</span>
             <div className="flex gap-1">
               {[["ok", "OK"], ["issue", "Issue"]].map(([v, l]) => (
-                <label key={v} className={`tab cursor-pointer ${ans[i] === v ? (v === "issue" ? "border-crit bg-crit text-white" : "tab-on") : ""}`}>
+                <label key={v} className={`tab cursor-pointer ${ans[i] === v ? (v === "issue" ? "border-crit bg-crit text-on-brand" : "tab-on") : ""}`}>
                   <input type="radio" name={`a:${i}`} value={v} required className="sr-only" onChange={() => setAns({ ...ans, [i]: v })} />{l}
                 </label>
               ))}

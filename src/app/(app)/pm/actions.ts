@@ -86,3 +86,15 @@ export async function checkSpot(_prev: { ok?: string; error?: string }, form: Fo
   revalidatePath("/pm");
   return { ok: "Spot-check saved." };
 }
+
+/** Managers: assign PM tasks to a registered user (empty = not assigned). */
+export async function assignPm(_p: { ok?: string; error?: string }, f: FormData): Promise<{ ok?: string; error?: string }> {
+  const tasks = f.getAll("task").map(String);
+  if (!tasks.length) return { error: "Tick the tasks to assign." };
+  const supabase = await createClient();
+  const assignee = String(f.get("assignee") ?? "") || null;
+  const { data, error } = await supabase.rpc("assign_pm_tasks", { p_tasks: tasks, p_assignee: assignee } as never);
+  if (error) return { error: error.message };
+  revalidatePath("/pm");
+  return { ok: `${data as number} task(s) ${assignee ? "assigned" : "unassigned"}.` };
+}

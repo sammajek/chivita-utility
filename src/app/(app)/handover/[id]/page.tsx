@@ -45,7 +45,7 @@ export default async function HandoverView({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-4">
-      <Link href="/handover" className="no-print text-sm text-brand-blue">← Handover notes</Link>
+      <Link href="/handover" className="no-print text-sm text-brand">← Handover notes</Link>
       <div className="card space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>

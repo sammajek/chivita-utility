@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <p className="mt-6 text-center text-xs text-gray-500">
           No account?{" "}
-          <Link href="/signup" className="font-medium text-brand-blue underline">
+          <Link href="/signup" className="font-medium text-brand underline">
             Request access
           </Link>{" "}
           — an admin activates it.

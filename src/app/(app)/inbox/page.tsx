@@ -33,7 +33,7 @@ export default async function InboxPage() {
       {notes.length === 0 && <p className="card text-sm text-gray-500">No messages yet.</p>}
       <ul className="space-y-2">
         {notes.map((n) => (
-          <li key={n.id} className={`card space-y-1 ${n.acknowledged_at ? "opacity-70" : "border-brand-blue"}`}>
+          <li key={n.id} className={`card space-y-1 ${n.acknowledged_at ? "opacity-70" : "border-brand"}`}>
             <div className="flex flex-wrap justify-between gap-2 text-xs text-gray-500">
               <span className="font-semibold uppercase">{KIND[n.kind] ?? n.kind}</span><span>{formatLagos(n.created_at)}</span>
             </div>

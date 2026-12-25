@@ -90,7 +90,7 @@ export default async function OutagePage() {
         <p className="text-xs text-gray-600">Open and print. Multi-machine registers print the first machine; choose another on the sheet page.</p>
         <ul className="grid gap-1 text-sm sm:grid-cols-2">
           {(regs ?? []).map((r) => (
-            <li key={r.key}><Link href={`/registers/${r.key}/sheet?blank=1`} className="text-brand-blue">{r.area} · {r.title}</Link> <span className="text-xs text-gray-500">{r.document_no}</span></li>
+            <li key={r.key}><Link href={`/registers/${r.key}/sheet?blank=1`} className="text-brand">{r.area} · {r.title}</Link> <span className="text-xs text-gray-500">{r.document_no}</span></li>
           ))}
         </ul>
       </section>

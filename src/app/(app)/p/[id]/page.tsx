@@ -31,7 +31,7 @@ function Problem({ text, code }: { text: string; code?: string }) {
       <h1 className="page-title">Maintenance Check</h1>
       <p className="card text-sm text-crit">{text}</p>
       <p className="text-sm text-gray-600">A check can only be started by scanning the QR label fixed on the component with your phone camera.</p>
-      {code && <Link href={`/equipment/${encodeURIComponent(code)}`} className="text-sm text-brand-blue">Open {code} →</Link>}
+      {code && <Link href={`/equipment/${encodeURIComponent(code)}`} className="text-sm text-brand">Open {code} →</Link>}
     </div>
   );
 }

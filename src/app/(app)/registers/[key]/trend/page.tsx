@@ -35,7 +35,7 @@ export default async function TrendPage({ params, searchParams }: { params: Prom
   return (
     <div className="space-y-4">
       <div>
-        <Link href={`/registers/${key}`} className="text-sm text-brand-blue">← {detail.register.title}</Link>
+        <Link href={`/registers/${key}`} className="text-sm text-brand">← {detail.register.title}</Link>
         <h1 className="page-title">Trend</h1>
         <p className="page-sub">{detail.register.document_no}</p>
       </div>

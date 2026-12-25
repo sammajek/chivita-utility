@@ -9,7 +9,8 @@ import { addDays, lagosDate, lagosInstant } from "@/lib/time";
 import { StatTile } from "@/components/BarList";
 import { ActionForm } from "@/components/ActionForm";
 import { PmForm } from "./PmForm";
-import { checkSpot } from "./actions";
+import { assignPm, checkSpot } from "./actions";
+import { loadPeople } from "@/lib/data/people";
 import { affirmPm, voidAffirmation, voidPm } from "./actions";
 import { createClient } from "@/lib/supabase/server";
 import { formatLagos } from "@/lib/time";
@@ -17,7 +18,7 @@ import { EvidenceList } from "@/components/EvidenceList";
 
 export const dynamic = "force-dynamic";
 
-type Search = { freq?: string; date?: string; area?: string; view?: string };
+type Search = { freq?: string; date?: string; area?: string; view?: string; mine?: string };
 
 export default async function PmPage({ searchParams }: { searchParams: Promise<Search> }) {
   const profile = await requireProfile();
@@ -32,7 +33,7 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
   const next = pmPeriodEnd(freq, period);
 
   const href = (o: Partial<Search>) => {
-    const q = new URLSearchParams({ freq, date: period, ...(area ? { area } : {}), view, ...o });
+    const q = new URLSearchParams({ freq, date: period, ...(area ? { area } : {}), view, ...(sp.mine ? { mine: "1" } : {}), ...o });
     for (const [k, v] of [...q.entries()]) if (!v) q.delete(k);
     return `/pm?${q}`;
   };
@@ -53,6 +54,7 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
         className="tab">
         Report
       </Link>
+      <Link href="/pm/adhoc" className="tab">Ad-hoc tasks</Link>
     </div>
   );
   const areaPicker = (
@@ -66,13 +68,16 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
     <div>
       <h1 className="page-title">Preventive Maintenance</h1>
       <p className="page-sub">Utility PM log · CHIENGUTRG08 · √ Completed – no issue found · X Completed – issue found · P Pending (with a date) · -- Skipped</p>
-      <Link href="/pm/hours" className="text-sm text-brand-blue">Running-hours cross-check (compressor services by hours) →</Link>
+      <Link href="/pm/hours" className="text-sm text-brand">Running-hours cross-check (compressor services by hours) →</Link>
     </div>
   );
 
   if (view === "schedule") return <Schedule today={today} area={area} header={header} tabs={tabs} areaPicker={areaPicker} />;
 
-  const tasks = await loadPmTasks(freq, area);
+  const allTasks = await loadPmTasks(freq, area);
+  const tasks = sp.mine ? allTasks.filter((t) => t.assigned_to === profile.id) : allTasks;
+  const isManager = can(profile, "shift_manager_tasks");
+  const people = isManager ? await loadPeople() : [];
   const completions = await loadPmCompletions(tasks.map((t) => t.id), period, period);
   const existing: Record<string, PmCompletion> = Object.fromEntries(completions.map((c) => [c.task_id, c]));
   const names = Object.fromEntries(await namesFor(completions.map((c) => c.recorded_by_id)));
@@ -118,7 +123,35 @@ export default async function PmPage({ searchParams }: { searchParams: Promise<S
       <Affirmations freq={freq} period={period} areas={area ? [area] : ["U1", "U2"]} canAffirm={isEngineer && profile.active}
         canWithdraw={can(profile, "manager_tasks")} tasks={tasks} completions={completions} />
 
-      <PmForm key={`${freq}-${period}-${area}`} tasks={tasks} existing={existing} names={names} periodStart={period} canEnter={canEnter} photos={photoIds} points={points} />
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <Link href={href({ mine: "" })} className={`tab ${!sp.mine ? "tab-on" : ""}`}>All tasks</Link>
+        <Link href={href({ mine: "1" })} className={`tab ${sp.mine ? "tab-on" : ""}`}>My tasks ({allTasks.filter((t) => t.assigned_to === profile.id).length})</Link>
+        <span className="text-xs text-gray-500">{allTasks.filter((t) => !t.assigned_to).length} of {allTasks.length} {FREQ_LABEL[freq].toLowerCase()} tasks not assigned</span>
+      </div>
+
+      {isManager && allTasks.length > 0 && (
+        <details className="card">
+          <summary className="cursor-pointer font-semibold">Assign {FREQ_LABEL[freq]} PM Tasks</summary>
+          <p className="mt-1 text-xs text-gray-500">The person assigned does the maintenance and records it; nobody else can record an assigned task (reassign it if someone else does the job). They get a notice in their Inbox.</p>
+          <ActionForm action={assignPm} submit="Assign selected" className="mt-2 space-y-2">
+            <select name="assignee" className="input max-w-sm py-2" defaultValue="">
+              <option value="">Not assigned (anyone can record)</option>
+              {people.map((p) => <option key={p.id} value={p.id}>{p.full_name} ({p.role.replace("_", " ")})</option>)}
+            </select>
+            <div className="max-h-80 divide-y overflow-y-auto rounded-lg border border-gray-200">
+              {allTasks.map((t) => (
+                <label key={t.id} className="flex min-h-11 items-center gap-2 px-2 text-sm">
+                  <input type="checkbox" name="task" value={t.id} className="h-5 w-5" />
+                  <span className="flex-1">{pmName(t.equipment_as_written)}{t.asset ? <span className="text-xs text-gray-500"> ({t.asset.code})</span> : null}</span>
+                  <span className="text-xs text-gray-500">{t.assignee?.full_name ?? "not assigned"}</span>
+                </label>
+              ))}
+            </div>
+          </ActionForm>
+        </details>
+      )}
+
+      <PmForm key={`${freq}-${period}-${area}`} profileId={profile.id} tasks={tasks} existing={existing} names={names} periodStart={period} canEnter={canEnter} photos={photoIds} points={points} />
 
       {isEngineer && <SpotChecks profileId={profile.id} />}
 

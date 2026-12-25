@@ -91,7 +91,7 @@ export default async function WaterPage({ searchParams }: { searchParams: Promis
         <div className="card overflow-x-auto">
           <h2 className="mb-2 font-semibold">Recent Results · {point}</h2>
           <table className="data-table min-w-[600px]">
-            <thead><tr><th>Parameter</th>{dates.map((d) => <th key={d} className="center px-2"><Link className="text-brand-blue" href={href({ date: d })}>{d.slice(5)}</Link></th>)}</tr></thead>
+            <thead><tr><th>Parameter</th>{dates.map((d) => <th key={d} className="center px-2"><Link className="text-brand" href={href({ date: d })}>{d.slice(5)}</Link></th>)}</tr></thead>
             <tbody>
               {shown.map((t) => (
                 <tr key={t.id}>

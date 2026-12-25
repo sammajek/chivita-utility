@@ -56,7 +56,7 @@ export default async function DutyPage({ searchParams }: { searchParams: Promise
     <div className="space-y-6">
       <div>
         <h1 className="page-title">On Duty</h1>
-        <p className="page-sub">Current shift: {SHIFT_LABELS[cur.shift]}, {cur.shiftDate} · <Link href="/handover" className="text-brand-blue">Handover notes</Link></p>
+        <p className="page-sub">Current shift: {SHIFT_LABELS[cur.shift]}, {cur.shiftDate} · <Link href="/handover" className="text-brand">Handover notes</Link> · <Link href="/duty/locations" className="text-brand">Check-in locations &amp; scans</Link></p>
       </div>
 
       {canCheckIn && (sp.room === "U1" || sp.room === "U2") && sp.code && <VerifyPresenceForm room={sp.room} code={sp.code} />}
@@ -80,13 +80,13 @@ export default async function DutyPage({ searchParams }: { searchParams: Promise
             <>
               <p>You work office hours ({officeLabel}), so you don’t check in to a shift. You can still enter records, PM and downtime at any time.</p>
               <details>
-                <summary className="cursor-pointer text-sm text-brand-blue">Covering a shift today? Check in</summary>
+                <summary className="cursor-pointer text-sm text-brand">Covering a shift today? Check in</summary>
                 <div className="mt-2"><CheckInForm defaultAreas={profile.areas} /></div>
               </details>
             </>
           ) : (
             <>
-              <p>Tap when you start your shift. If nobody checks in within 30 minutes of shift start, the section manager is alerted.</p>
+              <p>Scan the check-in QR label at your location when you start your shift (it records the time and checks your position). If you can’t scan, tap below. If nobody checks in within 30 minutes of shift start, the section manager is alerted.</p>
               <CheckInForm defaultAreas={profile.areas} />
             </>
           )}
@@ -104,7 +104,7 @@ export default async function DutyPage({ searchParams }: { searchParams: Promise
                 <span><b>{s.profile?.full_name}</b> · {s.profile ? ROLE_LABELS[s.profile.role] : ""}</span>
                 <span className="flex items-center gap-2 text-gray-500">{s.areas.join(" + ")} since {formatLagos(s.checked_in_at).slice(-5)}
                   {s.presence_verified_at
-                    ? <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs font-semibold text-ok" title={`Scanned the ${s.presence_area} control-room code at ${formatLagos(s.presence_verified_at)}`}>✓ in control room</span>
+                    ? <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs font-semibold text-ok" title={`Scanned a ${s.presence_area} site QR code at ${formatLagos(s.presence_verified_at)}`}>✓ verified on site</span>
                     : <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">not verified</span>}</span>
               </li>
             ))}

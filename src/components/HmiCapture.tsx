@@ -117,7 +117,7 @@ export function HmiCapture({ fields, folder, onResult }: {
       <input ref={input} type="file" accept="image/*" capture="environment" className="hidden"
         onChange={(e) => e.target.files?.[0] && handle(e.target.files[0])} />
       <button type="button" disabled={!!busy} onClick={() => input.current?.click()}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-brand-blue bg-blue-50 px-4 py-3 text-sm font-semibold text-brand-blue disabled:opacity-60">
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-brand bg-blue-50 px-4 py-3 text-sm font-semibold text-brand disabled:opacity-60">
         <span aria-hidden>📷</span> {busy ?? "Snap the HMI screen to fill values"}
       </button>
       {error && <p className="mt-1 text-xs text-crit">{error}</p>}

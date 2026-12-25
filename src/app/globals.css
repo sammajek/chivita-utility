@@ -1,14 +1,25 @@
 @import "tailwindcss";
 
-/* Chivita | Hollandia colours */
+/* dark: utilities follow the theme class on <html> (set by the theme switch, or the phone's setting) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* CHI Utility Ops colours: deep teal (treated water, cooling, steam) as the brand colour, amber (energy) as the accent,
+   Chivita red kept for alerts and critical items. */
 @theme {
+  --color-brand: #0f766e;
+  --color-brand-dark: #115e59;
+  --color-brand-soft: #ccfbf1;
+  --color-accent: #f59e0b;
+  --color-on-brand: #ffffff;
+  --color-snow: #ffffff;   /* always white, in both themes (text on strong fills, the dark sidebar) */
   --color-brand-red: #e30613;
   --color-brand-red-dark: #b8050f;
-  --color-brand-blue: #1d3f8f;
-  --color-brand-blue-dark: #142c66;
   --color-ok: #15803d;
   --color-warn: #b45309;
   --color-crit: #b91c1c;
+  /* sidebar: always dark teal, in light and dark mode */
+  --color-side-from: #042f2e;
+  --color-side-to: #0b4a47;
 }
 
 /* Tailwind v4 draws plain borders/dividers in the text colour; keep them light grey as in v3. */
@@ -19,8 +30,64 @@
 }
 
 :root {
-  --background: #f4f5f7;
+  --background: #f3f6f6;
   --foreground: #111827;
+  --chart-ink: #0b0b0b;
+  --chart-ink2: #52514e;
+  --chart-muted: #898781;
+  --chart-grid: #e1e0d9;
+  --chart-base: #c3c2b7;
+  --chart-surface: #ffffff;
+}
+
+/* Dark theme: the whole palette is remapped, so every page follows without per-page changes.
+   Screen only: printouts always use the light theme. */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --background: #071114;
+    --foreground: #e6eeef;
+    --color-white: #0d1a1e;
+    --color-gray-50: #111f24;
+    --color-gray-100: #16262c;
+    --color-gray-200: #213338;
+    --color-gray-300: #304549;
+    --color-gray-400: #5a6f74;
+    --color-gray-500: #879a9e;
+    --color-gray-600: #a6b6b9;
+    --color-gray-700: #c3cfd1;
+    --color-gray-800: #dbe4e5;
+    --color-gray-900: #eef3f3;
+    --color-gray-950: #f8fafa;
+    --color-green-50: #0b2a20;
+    --color-green-100: #0f3a2b;
+    --color-green-200: #145a43;
+    --color-red-50: #2c1114;
+    --color-red-100: #3e161a;
+    --color-red-200: #5c1f25;
+    --color-red-300: #7a2a31;
+    --color-amber-50: #2a1e09;
+    --color-amber-100: #3a2a0b;
+    --color-amber-200: #5a4210;
+    --color-amber-300: #7a5a16;
+    --color-blue-50: #0d2230;
+    --color-blue-100: #123247;
+    --color-purple-100: #2a1a3d;
+    --color-purple-700: #c9b0ff;
+    --color-brand: #2dd4bf;
+    --color-brand-dark: #14b8a6;
+    --color-brand-soft: #0f3b38;
+    --color-on-brand: #04201e;
+    --color-ok: #34d399;
+    --color-warn: #fbbf24;
+    --color-crit: #f87171;
+    --chart-ink: #eef3f3;
+    --chart-ink2: #c3cfd1;
+    --chart-muted: #879a9e;
+    --chart-grid: #213338;
+    --chart-base: #304549;
+    --chart-surface: #0d1a1e;
+  }
 }
 
 body {
@@ -32,13 +99,16 @@ body {
 
 /* ---------- Controls: large, finger-friendly for plant-floor use ---------- */
 @utility input {
-  @apply block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/25 focus:outline-none;
+  @apply block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none;
 }
 @utility btn {
   @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-brand-red text-white shadow-sm hover:bg-brand-red-dark;
+  @apply btn bg-brand text-on-brand shadow-sm hover:bg-brand-dark;
+}
+@utility btn-danger {
+  @apply btn bg-brand-red text-snow shadow-sm hover:bg-brand-red-dark;
 }
 @utility btn-secondary {
   @apply btn border border-gray-300 bg-white text-gray-800 shadow-sm hover:bg-gray-50;
@@ -50,7 +120,7 @@ body {
 
 /* ---------- Surfaces and text ---------- */
 @utility card {
-  @apply rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5;
+  @apply rounded-2xl border border-gray-200 bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_16px_-8px_rgb(15_118_110/0.12)] sm:p-5;
 }
 @utility page-title {
   @apply text-2xl font-semibold tracking-tight text-gray-900;
@@ -67,7 +137,7 @@ body {
   @apply inline-flex min-h-9 items-center rounded-full border border-gray-300 bg-white px-3.5 text-sm font-medium text-gray-700 transition hover:border-gray-400 hover:bg-gray-50;
 }
 @utility tab-on {
-  @apply border-brand-blue bg-brand-blue text-white hover:border-brand-blue hover:bg-brand-blue;
+  @apply border-brand bg-brand text-on-brand hover:border-brand hover:bg-brand;
 }
 
 /* ---------- Data tables: one look everywhere ----------
@@ -80,8 +150,8 @@ body {
   font-size: 0.875rem;
 }
 .data-table thead th {
-  background: #f9fafb;
-  color: #6b7280;
+  background: var(--color-gray-50);
+  color: var(--color-gray-500);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -89,15 +159,15 @@ body {
   text-align: left;
   white-space: nowrap;
   padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--color-gray-200);
 }
 .data-table tbody td {
   padding: 0.6rem 0.75rem;
   vertical-align: top;
-  border-top: 1px solid #f1f2f4;
+  border-top: 1px solid var(--color-gray-100);
 }
 .data-table tbody tr:first-child td { border-top: 0; }
-.data-table tbody tr:hover td { background: #fafbfc; }
+.data-table tbody tr:hover td { background: var(--color-gray-50); }
 .data-table .num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .data-table .code { white-space: nowrap; font-weight: 600; }
 .data-table.compact thead th, .data-table.compact tbody td { padding: 0.35rem 0.5rem; }
@@ -105,9 +175,9 @@ body {
 /* framed tables: rounded white box with scrolling inside on small screens */
 .table-wrap {
   overflow-x: auto;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-gray-200);
   border-radius: 0.75rem;
-  background: white;
+  background: var(--color-white);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
 }
 .table-wrap > .data-table thead th:first-child { border-top-left-radius: 0.75rem; }
@@ -115,28 +185,28 @@ body {
 
 @media print {
   .no-print { display: none !important; }
-  body { background: white; }
+  body { background: var(--color-white); }
   .table-wrap { border: 0; box-shadow: none; overflow: visible; }
 }
 
 /* Expandable table: aligned columns (set --cols on .grid-list), rows open to show details / forms.
    On phones each row stacks its cells; from 640px it is a real column grid with a header. */
-.grid-list { border: 1px solid #e5e7eb; border-radius: 0.75rem; background: white; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); overflow: hidden; }
+.grid-list { border: 1px solid var(--color-gray-200); border-radius: 0.75rem; background: var(--color-white); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); overflow: hidden; }
 .grid-list-head { display: none; }
-.grid-list-row + .grid-list-row { border-top: 1px solid #f1f2f4; }
+.grid-list-row + .grid-list-row { border-top: 1px solid var(--color-gray-100); }
 .grid-list-row > summary { list-style: none; cursor: pointer; padding: 0.7rem 0.9rem; display: flex; flex-wrap: wrap; gap: 0.15rem 0.9rem; font-size: 0.875rem; }
 .grid-list-row > summary::-webkit-details-marker { display: none; }
-.grid-list-row > summary:hover { background: #fafbfc; }
-.grid-list-row[open] > summary { background: #f9fafb; border-bottom: 1px solid #f1f2f4; }
+.grid-list-row > summary:hover { background: var(--color-gray-50); }
+.grid-list-row[open] > summary { background: var(--color-gray-50); border-bottom: 1px solid var(--color-gray-100); }
 .grid-list-row > .grid-list-body { padding: 0.9rem; }
 .grid-list-cell { min-width: 0; }
 .grid-list-row > summary > .grid-list-cell:first-child { flex-basis: 100%; }
-.grid-list-cell.muted { color: #4b5563; font-size: 0.8rem; }
+.grid-list-cell.muted { color: var(--color-gray-600); font-size: 0.8rem; }
 .grid-list-cell.num { font-variant-numeric: tabular-nums; }
 @media (min-width: 640px) {
   .grid-list-row > summary > .grid-list-cell:first-child { flex-basis: auto; }
   .grid-list-head, .grid-list-row > summary { display: grid; grid-template-columns: var(--cols); gap: 0 0.9rem; align-items: start; }
-  .grid-list-head { background: #f9fafb; border-bottom: 1px solid #e5e7eb; padding: 0.6rem 0.9rem; color: #6b7280; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+  .grid-list-head { background: var(--color-gray-50); border-bottom: 1px solid var(--color-gray-200); padding: 0.6rem 0.9rem; color: var(--color-gray-500); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
   .grid-list-cell.muted { font-size: 0.875rem; }
   .grid-list-cell.num, .grid-list-head .num { text-align: right; }
 }

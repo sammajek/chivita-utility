@@ -19,7 +19,7 @@ export default async function ResetPasswordPage() {
         </div>
         <div className="card">
           {user ? <NewPasswordForm /> : (
-            <p className="text-sm text-gray-700">This reset link has expired or was opened on another device. <Link href="/forgot-password" className="font-medium text-brand-blue underline">Ask for a new link</Link>.</p>
+            <p className="text-sm text-gray-700">This reset link has expired or was opened on another device. <Link href="/forgot-password" className="font-medium text-brand underline">Ask for a new link</Link>.</p>
           )}
         </div>
       </div>

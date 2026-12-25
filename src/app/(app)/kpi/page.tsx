@@ -148,8 +148,8 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
                     <tr key={`${f.kind}${f.ref_id}${f.title}`}>
                       <td className={`whitespace-nowrap ${f.overdue ? "font-semibold text-crit" : ""}`}>{f.due}{f.overdue ? " · overdue" : ""}</td>
                       <td className="whitespace-nowrap">{f.kind === "downtime"
-                        ? <Link href={`/downtime/${f.ref_id}`} className="text-brand-blue">{f.ref}</Link>
-                        : <Link href="/pm" className="text-brand-blue">{f.ref}</Link>}</td>
+                        ? <Link href={`/downtime/${f.ref_id}`} className="text-brand">{f.ref}</Link>
+                        : <Link href="/pm" className="text-brand">{f.ref}</Link>}</td>
                       <td>{f.asset_code ?? "–"}</td><td>{f.title}</td><td>{f.owner ?? "–"}</td>
                     </tr>
                   ))}
@@ -201,7 +201,7 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
             <tbody>
               {logs.map((l) => (
                 <tr key={l.week_start}>
-                  <td><Link href={qs({ week: l.week_start })} className="text-brand-blue">{l.week_start}</Link></td>
+                  <td><Link href={qs({ week: l.week_start })} className="text-brand">{l.week_start}</Link></td>
                   <td className="num">{l.gemba_closed ?? "–"}/{l.gemba_raised ?? "–"}</td><td className="num">{l.unsafe_reported ?? "–"}/{l.unsafe_observed ?? "–"}</td>
                   <td className="num">{l.permits_issued ?? "–"}/{l.non_routine_jobs ?? "–"}</td>
                   <td className="num">{l.thermax_acted ?? "–"}/{l.thermax_callouts ?? "–"}</td><td className="text-gray-600">{String(l.notes ?? "")}</td>

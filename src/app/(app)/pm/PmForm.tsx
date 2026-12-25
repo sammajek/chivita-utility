@@ -48,8 +48,9 @@ function ResultPicker({ taskId, sel, onPick, allowPending, minDate }: { taskId: 
 
 export type PointCheck = { id: string; name: string; labelled: boolean; done: { at: string; by: string; result: string } | null };
 
-export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, points = {} }: {
+export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, points = {}, profileId }: {
   tasks: PmTask[];
+  profileId?: string;
   points?: Record<string, PointCheck[]>;
   existing: Record<string, PmCompletion>;
   photos: string[];
@@ -81,7 +82,11 @@ export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, 
                 )}
               </div>
               {LONG.includes(t.frequency) && t.asset && !ex && canEnter && (
-                <span className="text-xs font-semibold text-brand-blue">Scan {t.asset.code}’s label at the machine before completing</span>
+                <span className="text-xs font-semibold text-brand">Scan {t.asset.code}’s label at the machine before completing</span>
+              )}
+              {t.assignee && (
+                <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${t.assigned_to === profileId ? "bg-blue-50 text-brand" : "bg-gray-100 text-gray-600"}`}>
+                  {t.assigned_to === profileId ? "Assigned to you" : `Assigned to ${t.assignee.full_name}`}</span>
               )}
               {t.hours_interval && (
                 <span className="text-xs text-gray-500">Running-hours service: every {t.hours_interval.toLocaleString()} h</span>
@@ -92,7 +97,7 @@ export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, 
             </ul>
             {(points[t.id] ?? []).length > 0 && (
               <div className="mt-2 rounded-lg bg-blue-50 p-2 text-xs">
-                <p className="mb-1 font-semibold text-brand-blue">QR photo checks (scan the component label: before &amp; after photos)</p>
+                <p className="mb-1 font-semibold text-brand">QR photo checks (scan the component label: before &amp; after photos)</p>
                 <ul className="space-y-0.5">
                   {points[t.id].map((p) => (
                     <li key={p.id} className="flex flex-wrap gap-x-2">
@@ -122,7 +127,7 @@ export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, 
                 </span>
                 <span className="text-xs text-gray-500">by {ex.recorded_by_id ? names[ex.recorded_by_id] ?? "—" : "—"}</span>
                 {ex.is_demo && <DemoBadge />}
-                {ex.site_verified && <span className="rounded bg-blue-50 px-1.5 text-xs font-semibold text-brand-blue">✓ verified at machine</span>}
+                {ex.site_verified && <span className="rounded bg-blue-50 px-1.5 text-xs font-semibold text-brand">✓ verified at machine</span>}
                 {ex.note && <span className="text-xs text-gray-600">“{ex.note}”</span>}
                 {canEnter && t.asset?.criticality === "A" && LONG.includes(t.frequency) && ["done_ok", "done_not_ok"].includes(ex.result) && !photos.includes(ex.id) && (
                   <div className="w-full rounded-lg bg-amber-50 p-2">
@@ -131,6 +136,8 @@ export function PmForm({ tasks, existing, names, periodStart, canEnter, photos, 
                   </div>
                 )}
               </div>
+            ) : canEnter && t.assigned_to && t.assigned_to !== profileId ? (
+              <p className="mt-2 text-sm text-gray-500">Only {t.assignee?.full_name ?? "the person assigned"} can record this task.</p>
             ) : canEnter ? (
               <ResultPicker taskId={t.id} sel={sel} onPick={(r) => setPicked((p) => ({ ...p, [t.id]: r }))} allowPending minDate={periodStart} />
             ) : (

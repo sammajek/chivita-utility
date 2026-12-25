@@ -11,7 +11,7 @@ export function BarList({ rows, unit, empty }: { rows: { label: string; value: n
             <span className="shrink-0 tabular-nums">{r.value.toFixed(1)} {unit}{r.note ? ` · ${r.note}` : ""}</span>
           </div>
           <div className="mt-1 h-2 rounded bg-gray-100">
-            <div className="h-2 rounded bg-brand-blue" style={{ width: `${max ? Math.max(2, (r.value / max) * 100) : 0}%` }} />
+            <div className="h-2 rounded bg-brand" style={{ width: `${max ? Math.max(2, (r.value / max) * 100) : 0}%` }} />
           </div>
         </li>
       ))}

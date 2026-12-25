@@ -50,7 +50,7 @@ export default async function EquipmentDetail({ params, searchParams }: { params
 
   return (
     <div className="space-y-4">
-      <Link href="/equipment" className="text-sm text-brand-blue">← Equipment Inventory</Link>
+      <Link href="/equipment" className="text-sm text-brand">← Equipment Inventory</Link>
       {sp.scanned && (
         <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-ok">✓ Scan recorded. You can now complete this machine’s PMs (valid for 12 hours). <Link href="/pm?freq=monthly" className="font-semibold underline">Go to PM</Link></p>
       )}
@@ -128,7 +128,7 @@ export default async function EquipmentDetail({ params, searchParams }: { params
               <ul className="ml-4 list-disc text-xs text-gray-600">{(t.tasks as string[]).map((x, n) => <li key={n}>{x}</li>)}</ul></li>
           ))}
         </ul>
-        <Link href="/pm" className="text-sm text-brand-blue">Open PM →</Link>
+        <Link href="/pm" className="text-sm text-brand">Open PM →</Link>
       </section>
 
       <section className="card space-y-2">
@@ -136,7 +136,7 @@ export default async function EquipmentDetail({ params, searchParams }: { params
         {(dts ?? []).length === 0 && <p className="text-sm text-gray-500">None.</p>}
         <ul className="space-y-1 text-sm">
           {(dts ?? []).map((d) => (
-            <li key={d.id}><Link href={`/downtime/${d.id}`} className="text-brand-blue">{d.event_no}</Link> · {formatLagos(d.start_at)} · {d.downtime_type} · {d.failure_mode} · {d.status}{d.followup_stage ? ` · ${d.followup_stage.replace("_", " ")}` : ""}</li>
+            <li key={d.id}><Link href={`/downtime/${d.id}`} className="text-brand">{d.event_no}</Link> · {formatLagos(d.start_at)} · {d.downtime_type} · {d.failure_mode} · {d.status}{d.followup_stage ? ` · ${d.followup_stage.replace("_", " ")}` : ""}</li>
           ))}
         </ul>
       </section>

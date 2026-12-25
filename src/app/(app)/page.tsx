@@ -2,12 +2,17 @@ import Link from "next/link";
 import { requireProfile } from "@/lib/auth";
 import { loadDashboard } from "@/lib/data/dashboard";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, formatLagos, lagosDate, lagosInstant, SHIFT_LABELS, shiftAt } from "@/lib/time";
+import { addDays, lagosDate, lagosInstant, SHIFT_LABELS, shiftAt } from "@/lib/time";
 import { BarList, StatTile } from "@/components/BarList";
+import { NavIcon } from "@/components/NavIcon";
 import { Columns, PercentLines, StatusBars } from "@/components/Charts";
 
 export const dynamic = "force-dynamic";
 
+function greeting(at: Date): string {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "numeric", hour12: false }).format(at));
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
 const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
 const h = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)} h`);
 
@@ -74,12 +79,41 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-6">
       {sp.denied && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-crit">You don&apos;t have access to that page.</p>}
-      <section className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="page-title">Utility Section Overview</h1>
-          <p className="page-sub">{formatLagos(now)} (Lagos) · {SHIFT_LABELS[shift.shift]} · signed in as {profile.full_name}</p>
+      <section className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent via-teal-50/60 to-teal-100/70 dark:via-teal-900/20 dark:to-teal-800/30" />
+        <div className="relative grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <div>
+            <p className="text-sm text-gray-500">{new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long" }).format(now)} · {SHIFT_LABELS[shift.shift]}</p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-gray-900">{greeting(now)}, {profile.full_name.split(" ")[0]}</h1>
+            <p className="mt-3 text-[15px] text-gray-700">
+              <span className="mr-1 text-brand" aria-hidden>✦</span>
+              {d.openFlags ? <>{d.openFlags} open flag{d.openFlags === 1 ? "" : "s"}{d.criticalFlags ? <>, <b className="text-crit">{d.criticalFlags} critical</b></> : null}</> : "No open flags"}
+              {" · "}{d.compliance.pct === null ? "no readings due yet today" : <>readings on time today <b>{d.compliance.pct.toFixed(0)}%</b></>}
+              {d.openDowntime ? <> · {d.openDowntime} downtime event{d.openDowntime === 1 ? "" : "s"} open</> : null}.
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {([["/registers", "Log readings"], ["/downtime/new", "Report downtime"], ["/pm?mine=1", "My PM tasks"], ["/meetings", "Meetings"]] as const).map(([href, label]) => (
+                <Link key={href} href={href} className="flex min-h-14 items-center gap-2 rounded-2xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900 shadow-sm transition hover:border-brand hover:shadow-md">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><NavIcon href={href.split("?")[0].replace("/new", "")} /></span>
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 self-start">
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-medium text-gray-500">Open flags</p>
+              <p className={`mt-1 text-3xl font-bold tabular-nums ${d.criticalFlags ? "text-crit" : d.openFlags ? "text-warn" : "text-ok"}`}>{d.openFlags}</p>
+              <Link href="/flags" className="mt-2 inline-block text-xs font-semibold text-brand">Open Flags →</Link>
+            </div>
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-medium text-gray-500">Equipment down</p>
+              <p className={`mt-1 text-3xl font-bold tabular-nums ${down.length ? "text-crit" : "text-ok"}`}>{down.length}</p>
+              <Link href="/equipment" className="mt-2 inline-block text-xs font-semibold text-brand">Equipment →</Link>
+            </div>
+          </div>
         </div>
-        {d.hasDemo && <span className="rounded bg-purple-100 px-2 py-1 text-xs font-bold uppercase text-purple-700">Includes DEMO data</span>}
+        {d.hasDemo && <span className="relative mt-4 inline-block rounded bg-purple-100 px-2 py-1 text-xs font-bold uppercase text-purple-700">Includes DEMO data</span>}
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -95,7 +129,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <section className="card">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">On Duty Now</h2>
-          <Link href="/duty" className="text-sm text-brand-blue">Duty register →</Link>
+          <Link href="/duty" className="text-sm text-brand">Duty register →</Link>
         </div>
         <p className="mt-1 text-sm">
           {d.onDuty.length ? d.onDuty.map((p) => `${p.name} (${p.areas.join("+")})`).join(", ") : "Nobody is checked in."}
@@ -105,11 +139,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <section className="card space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Equipment Status</h2>
-          <Link href="/equipment" className="text-sm text-brand-blue">Equipment →</Link>
+          <Link href="/equipment" className="text-sm text-brand">Equipment →</Link>
         </div>
         <p className="text-sm">
           <b className="text-ok">{assets.filter((a) => a.op_state === "available").length}</b> available ·{" "}
-          <b className="text-brand-blue">{assets.filter((a) => a.op_state === "standby").length}</b> standby ·{" "}
+          <b className="text-brand">{assets.filter((a) => a.op_state === "standby").length}</b> standby ·{" "}
           <b className="text-crit">{down.length}</b> unavailable
           {hoursDue ? <> · <Link href="/flags" className="text-warn">{hoursDue} running-hours service{hoursDue > 1 ? "s" : ""} due</Link></> : null}
         </p>
@@ -119,7 +153,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ))}</p>
         )}
         <details className="pt-1">
-          <summary className="cursor-pointer text-sm text-brand-blue">Status by equipment category (chart)</summary>
+          <summary className="cursor-pointer text-sm text-brand">Status by equipment category (chart)</summary>
           <div className="mt-2">
             <StatusBars rows={[...byCat.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([c, n]) => ({ label: c, available: n.a, standby: n.s, unavailable: n.u }))} />
           </div>
@@ -129,7 +163,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <section className="card space-y-1">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Consumption Since Yesterday 07:00</h2>
-          <Link href="/consumption" className="text-sm text-brand-blue">Consumption →</Link>
+          <Link href="/consumption" className="text-sm text-brand">Consumption →</Link>
         </div>
         {usage.length ? (
           <p className="text-sm">Gas <b>{Math.round(gas).toLocaleString()}</b> m³ · Electricity <b>{Math.round(kwh).toLocaleString()}</b> kWh · WTP output <b>{Math.round(wtp).toLocaleString()}</b> m³
@@ -170,7 +204,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="card">
             <div className="mb-2 flex items-baseline justify-between gap-2">
               <h3 className="font-semibold">PM Completion &amp; Follow-ups by Month</h3>
-              <Link href="/kpi" className="whitespace-nowrap text-sm text-brand-blue">KPIs →</Link>
+              <Link href="/kpi" className="whitespace-nowrap text-sm text-brand">KPIs →</Link>
             </div>
             <PercentLines labels={monthStarts.map(monthLabel)} empty="No PM or follow-ups due yet in the last 6 months."
               series={[

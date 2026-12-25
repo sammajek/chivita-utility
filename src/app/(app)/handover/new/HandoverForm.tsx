@@ -16,7 +16,7 @@ const Field = ({ name, label, value, rows = 1, mode, suffix }: { name: string; l
   </label>
 );
 
-const TONE: Record<string, string> = { running: "border-green-600 bg-green-600 text-white", standby: "border-brand-blue bg-brand-blue text-white", fault: "border-crit bg-crit text-white" };
+const TONE: Record<string, string> = { running: "border-green-600 bg-green-600 text-snow", standby: "border-brand bg-brand text-on-brand", fault: "border-crit bg-crit text-on-brand" };
 
 /** One machine with tick-boxes Running / Standby / Maint.-fault (one at a time; tap again to clear). */
 function MachineRow({ prefix, item }: { prefix: string; item: MachineItem }) {
@@ -117,7 +117,7 @@ export function HandoverForm({ prefill, checklist, openFlags }: { prefill: Omit<
                 <span className="text-sm">{item}</span>
                 <div className="flex gap-1">
                   {[["yes", "Yes"], ["no", "No"], ["na", "N/A"]].map(([v, l]) => (
-                    <label key={v} className={`tab cursor-pointer ${answers[i] === v ? (v === "no" ? "border-crit bg-crit text-white" : "tab-on") : ""}`}>
+                    <label key={v} className={`tab cursor-pointer ${answers[i] === v ? (v === "no" ? "border-crit bg-crit text-on-brand" : "tab-on") : ""}`}>
                       <input type="radio" name={`ck:${i}`} value={v} className="sr-only" onChange={() => setAnswers({ ...answers, [i]: v })} />{l}
                     </label>
                   ))}

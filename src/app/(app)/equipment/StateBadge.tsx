@@ -1,6 +1,6 @@
 export const STATE_LABEL: Record<string, string> = { available: "Available", standby: "Standby", unavailable: "Unavailable" };
 const STYLE: Record<string, string> = {
-  available: "bg-green-100 text-ok", standby: "bg-blue-100 text-brand-blue", unavailable: "bg-red-100 text-crit",
+  available: "bg-green-100 text-ok", standby: "bg-blue-100 text-brand", unavailable: "bg-red-100 text-crit",
 };
 
 export function StateBadge({ state, reason }: { state: string; reason?: string | null }) {

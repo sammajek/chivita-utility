@@ -414,3 +414,22 @@ Each entry: date, decision, who decided, notes.
 - Owner chose manual entry of HMI values for now: the vision AI option has a monthly bill (estimated ~$4–$500/month
   depending on model and volume) and needs IT approval. The on-phone reader (30% on site photos) stays as a helper;
   the HMI photo is still saved as evidence. Revisit when IT is involved.
+
+## 2026-12-25 — New look, location check-in, meetings, PM assignment and ad-hoc tasks
+- **Design:** modelled on the company's SAFECHI app (dark sidebar with icons, light/dark switch). Brand colour deep teal
+  (#0f766e: treated water, cooling, steam), amber accent (energy), Chivita red kept for alerts/critical. Dark theme remaps
+  the whole palette (screen only; printouts stay light). The theme follows the phone/computer setting until switched;
+  the choice is remembered per device. White logo used on the dark sidebar and in dark mode.
+- **On-duty QR at site locations:** a printed QR can be photographed and scanned elsewhere, so each scan records server
+  time and the phone's GPS position/accuracy; scans outside the radius, without GPS or with poor accuracy are recorded
+  and flagged ("Check-in scan doubtful"); shift workers who check in without a good site scan within 60 min are flagged.
+  Codes can be reissued. Limit: fake-GPS apps. Office-hours staff: the scan is their attendance (no shift check-in).
+- **Meetings:** templates (title, frequency, venue, time, chair, standing agenda, members); "Start" copies them into a
+  meeting; attendance present/apology/absent + guests; minutes draft → finalised (locked; reopen needs a reason);
+  action plan with responsible (registered user), date of closure, priority, status, closure note; Inbox notice on
+  assignment; overdue actions flagged; action tracker (everyone / mine).
+- **PM assignment:** managers assign PM tasks to registered users; only the assignee can record an assigned task
+  (reassign to let someone else); Inbox notice; "My tasks" view. Unassigned tasks work as before.
+- **Ad-hoc tasks:** engineers and above create one-off tasks (equipment, details, priority, assignee, due date); only the
+  assignee completes them (√ / X with note, photos optional); reassign/new date/cancel with reason; overdue flagged
+  (urgent/high = critical); included in office-hours maintenance alerts.

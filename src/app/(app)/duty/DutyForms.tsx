@@ -27,7 +27,7 @@ export function VerifyPresenceForm({ room, code }: { room: string; code: string 
   const [state, action, pending] = useActionState<ActionState, FormData>(verifyPresence, {});
   const name = room === "U1" ? "Utility 1" : "Utility 2";
   return (
-    <form action={action} className="card space-y-3 border-brand-blue">
+    <form action={action} className="card space-y-3 border-brand">
       <input type="hidden" name="room" value={room} /><input type="hidden" name="code" value={code} />
       <p className="section-title">You Scanned the {name} control-room code</p>
       <p className="text-sm text-gray-600">Tap to check in (if you are not yet on duty) and record that you are in the control room for this shift.</p>

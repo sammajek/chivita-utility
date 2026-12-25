@@ -134,7 +134,7 @@ export function EntryForm(p: Props) {
         </div>
       )}
       {restored && (
-        <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-brand-blue">Unsaved values from earlier were restored on this phone. Check them, then save.</p>
+        <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-brand">Unsaved values from earlier were restored on this phone. Check them, then save.</p>
       )}
       {p.canEnter && pending_.length > 0 && (
         <label className="flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm">
@@ -169,7 +169,7 @@ export function EntryForm(p: Props) {
                     <div className="mt-1 flex flex-wrap gap-1">
                       {capture.leftovers.slice(0, 16).map((n, i) => (
                         <button key={i} type="button" onClick={() => setChip(chip === n.value ? null : n.value)} title={n.line}
-                          className={`rounded border px-2 py-1 font-mono ${chip === n.value ? "border-brand-blue bg-brand-blue text-white" : "border-gray-300 bg-white"}`}>
+                          className={`rounded border px-2 py-1 font-mono ${chip === n.value ? "border-brand bg-brand text-on-brand" : "border-gray-300 bg-white"}`}>
                           {n.value}
                         </button>
                       ))}
@@ -220,7 +220,7 @@ export function EntryForm(p: Props) {
             ) : pr.data_type === "select" && pr.options ? (
               <div className="mt-2 flex flex-wrap gap-2">
                 {pr.options.map((o) => (
-                  <label key={o} className={`btn-secondary cursor-pointer ${values[f.id] === o ? "border-brand-blue bg-blue-50" : ""}`}>
+                  <label key={o} className={`btn-secondary cursor-pointer ${values[f.id] === o ? "border-brand bg-blue-50" : ""}`}>
                     <input type="radio" name={`v:${f.id}`} value={o} className="sr-only" onChange={() => setValue(f.id, o)} />
                     {o}
                   </label>
@@ -229,13 +229,13 @@ export function EntryForm(p: Props) {
             ) : (
               <div className="mt-2">
                 <div className="flex items-center gap-2">
-                  <input id={`v-${f.id}`} name={`v:${f.id}`} className={`input ${photo ? "border-brand-blue bg-blue-50" : ""}`}
+                  <input id={`v-${f.id}`} name={`v:${f.id}`} className={`input ${photo ? "border-brand bg-blue-50" : ""}`}
                     inputMode="decimal" autoComplete="off" placeholder={pr.unit ?? ""} value={values[f.id] ?? ""}
                     onChange={(e) => setValue(f.id, e.target.value)}
                     onFocus={() => { if (chip) { setValue(f.id, chip, true); setChip(null); } }} />
                   {st && <StatusBadge status={st} />}
                 </div>
-                {photo && <p className="mt-1 text-xs text-brand-blue">From photo, check it matches the screen</p>}
+                {photo && <p className="mt-1 text-xs text-brand">From photo, check it matches the screen</p>}
               </div>
             )}
             {!ex && bad && (

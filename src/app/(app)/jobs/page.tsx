@@ -12,7 +12,7 @@ const STATUSES = ["Pending", "Request for offer", "Approved in BC", "PO issued",
 const EXECUTION = ["Pending", "In progress", "Done"];
 const OPEN = new Set(["Pending", "Request for offer", "Approved in BC"]);
 const STATUS_CLS: Record<string, string> = {
-  "PO issued": "bg-blue-50 text-brand-blue", "CAPEX PO issued": "bg-blue-50 text-brand-blue",
+  "PO issued": "bg-blue-50 text-brand", "CAPEX PO issued": "bg-blue-50 text-brand",
   Suspended: "bg-gray-100 text-gray-600", Abandoned: "bg-gray-100 text-gray-500 line-through",
 };
 

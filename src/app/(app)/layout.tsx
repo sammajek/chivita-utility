@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="bg-amber-50 px-4 py-2 text-center text-sm text-warn">Your account is not active yet. Ask an admin to set your role.</div>
       )}
       {outage && (
-        <div className="no-print bg-red-600 px-4 py-2 text-center text-sm font-semibold text-white">
+        <div className="no-print bg-red-600 px-4 py-2 text-center text-sm font-semibold text-snow">
           Outage declared: {outage.reason}. Log on paper if needed; missing-reading flags are paused. <Link href="/outage" className="underline">Outage plan</Link>
         </div>
       )}

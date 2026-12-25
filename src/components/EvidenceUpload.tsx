@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 
 export type EvidenceEntity =
   | "downtime" | "followup" | "pm_completion" | "pm_affirmation" | "cleaning" | "rca" | "asset"
-  | "water_result" | "calibration" | "instrument" | "job_request" | "external_report" | "training" | "outage" | "patrol_visit";
+  | "water_result" | "calibration" | "instrument" | "job_request" | "external_report" | "training" | "outage" | "patrol_visit"
+  | "adhoc_task" | "meeting";
 
 export const DOC_TYPES = ["Photo", "Manual", "Datasheet", "Drawing", "Certificate", "Calibration certificate", "PM checklist",
   "Service report", "Test report", "Other"] as const;
@@ -80,7 +81,7 @@ export function EvidenceUpload({ entityType, entityId, label = "Add photo / docu
         </select>
       )}
       <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Caption (optional)" className="input max-w-xs py-2" />
-      <button type="button" className="rounded-lg border border-brand-blue px-3 py-2 text-sm font-semibold text-brand-blue disabled:opacity-50"
+      <button type="button" className="rounded-lg border border-brand px-3 py-2 text-sm font-semibold text-brand disabled:opacity-50"
         disabled={busy} onClick={() => input.current?.click()}>
         {busy ? "Uploading…" : `📎 ${label}`}
       </button>

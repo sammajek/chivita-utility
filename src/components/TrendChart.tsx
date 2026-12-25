@@ -133,7 +133,7 @@ export function TrendChart(p: Props) {
         </div>
       )}
       <div className="mt-2 flex flex-wrap gap-4 text-xs text-gray-600">
-        <span><span className="mr-1 inline-block h-0.5 w-4 bg-brand-blue align-middle" />Reading</span>
+        <span><span className="mr-1 inline-block h-0.5 w-4 bg-brand align-middle" />Reading</span>
         {band && <span><span className="mr-1 inline-block h-3 w-4 bg-green-700/10 align-middle" />Standard range</span>}
         {(p.critMin !== null || p.critMax !== null) && <span><span className="mr-1 inline-block w-4 border-t-2 border-dashed border-crit align-middle" />Critical limit</span>}
         <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-amber-600 align-middle" />Out of spec</span>

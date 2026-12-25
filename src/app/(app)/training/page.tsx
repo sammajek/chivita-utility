@@ -106,7 +106,7 @@ export default async function TrainingPage({ searchParams }: { searchParams: Pro
                   <EvidenceList entityType="training" entityId={p.id} canAdd={isEng} />
                   {isEng && (
                     <details className="no-print text-sm">
-                      <summary className="cursor-pointer text-brand-blue">{p.status === "planned" ? "Tick done / update" : "Change"}</summary>
+                      <summary className="cursor-pointer text-brand">{p.status === "planned" ? "Tick done / update" : "Change"}</summary>
                       <ActionForm action={setTrainingStatus} className="mt-2 flex flex-wrap items-end gap-2">
                         <input type="hidden" name="id" value={p.id} />
                         <select name="status" defaultValue={p.status === "planned" ? "completed" : p.status} className="input w-44 py-2">

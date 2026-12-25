@@ -59,6 +59,7 @@ export const NAV: NavItem[] = [
   { href: "/water", label: "Water Quality", group: "Quality", roles: FLOOR },
   { href: "/calibration", label: "Instrument Calibration", group: "Quality", roles: [...ENGINEER_UP, "viewer"] },
   { href: "/kpi", label: "Engineer KPIs", group: "People", roles: [...ENGINEER_UP, "viewer"] },
+  { href: "/meetings", label: "Meetings", group: "People", roles: ALL },
   { href: "/training", label: "Training", group: "People", roles: ALL },
   { href: "/reports", label: "Reports", group: "Reports & data", roles: ALL },
   { href: "/loggers", label: "Loggers", group: "Reports & data", roles: ENGINEER_UP },

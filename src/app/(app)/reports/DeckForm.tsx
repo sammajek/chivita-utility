@@ -44,7 +44,7 @@ export function DeckForm({ today, people, canSchedule }: { today: string; people
         <h2 className="font-semibold">1. Template</h2>
         <div className="grid gap-2 sm:grid-cols-3">
           {Object.entries(TEMPLATES).map(([k, t]) => (
-            <label key={k} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm ${template === k ? "border-brand-blue bg-blue-50" : ""}`}>
+            <label key={k} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm ${template === k ? "border-brand bg-blue-50" : ""}`}>
               <input type="radio" name="template" value={k} checked={template === k} onChange={() => choose(k)} className="h-5 w-5" /> {t.name}
             </label>
           ))}

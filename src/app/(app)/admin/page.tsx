@@ -344,7 +344,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="space-y-3">
         <p className="text-sm text-gray-600">Components (strainers, filters, traps…) checked with a QR label and live BEFORE/AFTER photos. A PM task linked to a component
           cannot be ticked until the component has been checked in that PM period, once its label is issued.{" "}
-          <Link href="/equipment/point-labels" className="text-brand-blue">Print labels →</Link></p>
+          <Link href="/equipment/point-labels" className="text-brand">Print labels →</Link></p>
         <form className="flex flex-wrap gap-2">
           <input type="hidden" name="tab" value="points" />
           <select name="eq" defaultValue={eq} className="input max-w-xs py-2"><option value="">All machines ({all.length} components)</option>{codes.map((c) => <option key={c}>{c}</option>)}</select>
@@ -420,7 +420,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <li key={a.id} className="py-2"><b>{a.code}</b> {a.name}<div className="text-xs text-gray-500">{a.notes}</div></li>
             ))}
           </ul>
-          <Link href="/admin?tab=assets" className="text-sm text-brand-blue">Edit on the Equipment tab →</Link>
+          <Link href="/admin?tab=assets" className="text-sm text-brand">Edit on the Equipment tab →</Link>
         </section>
         <section className="card">
           <h2 className="font-semibold">Name Mappings to Confirm ({(aliases ?? []).length})</h2>

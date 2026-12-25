@@ -144,7 +144,7 @@ export default async function CleaningPage({ searchParams }: { searchParams: Pro
           <tbody>
             {history.map((h) => (
               <tr key={h.w}>
-                <td><Link className="text-brand-blue" href={`/cleaning?week=${h.w}`}>{pmPeriodLabel("weekly", h.w)}</Link></td>
+                <td><Link className="text-brand" href={`/cleaning?week=${h.w}`}>{pmPeriodLabel("weekly", h.w)}</Link></td>
                 <td className="num">{h.done}/{perWeek}</td>
                 <td className={`num ${(h.pct ?? 0) < 80 ? "text-warn" : ""}`}>{h.pct === null ? "–" : `${h.pct}%`}</td>
                 <td className="center">{h.signed ? "✓" : "—"}</td>

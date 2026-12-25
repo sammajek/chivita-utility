@@ -34,7 +34,7 @@ export async function EvidenceList({ entityType, entityId, canAdd, docTypes = fa
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={url} alt={f.caption ?? f.file_name} className="h-20 w-28 rounded border object-cover" />
                   ) : (
-                    <span className="flex h-20 w-28 items-center justify-center rounded border bg-gray-50 px-1 text-center text-brand-blue">
+                    <span className="flex h-20 w-28 items-center justify-center rounded border bg-gray-50 px-1 text-center text-brand">
                       📄 {f.file_name}
                     </span>
                   )}

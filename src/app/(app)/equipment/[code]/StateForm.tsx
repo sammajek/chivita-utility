@@ -28,13 +28,13 @@ export function StateForm({ assetId, code, current }: { assetId: string; code: s
       <input type="hidden" name="state" value={pick} />
       <div className="flex gap-2">
         {btn("available", "Available", "border-ok bg-green-50 text-ok")}
-        {btn("standby", "Standby", "border-brand-blue bg-blue-50 text-brand-blue")}
+        {btn("standby", "Standby", "border-brand bg-blue-50 text-brand")}
         {btn("unavailable", "Unavailable", "border-crit bg-red-50 text-crit")}
       </div>
       {pick !== "available" && (
         <div className="grid gap-2 sm:grid-cols-2">
           {REASONS[pick].map((r) => (
-            <label key={r} className={`flex min-h-11 items-center gap-2 rounded border px-3 text-sm ${reason === r ? "border-brand-blue bg-blue-50" : ""}`}>
+            <label key={r} className={`flex min-h-11 items-center gap-2 rounded border px-3 text-sm ${reason === r ? "border-brand bg-blue-50" : ""}`}>
               <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="h-5 w-5" required={pick === "unavailable"} />
               <span>{r}{REASON_HINT[r] && <span className="block text-xs text-gray-500">{REASON_HINT[r]}</span>}</span>
             </label>
@@ -43,7 +43,7 @@ export function StateForm({ assetId, code, current }: { assetId: string; code: s
       )}
       <input name="note" className="input" placeholder={reason === "Other" ? "Describe the reason *" : "Note (optional)"} required={reason === "Other"} />
       {pick === "unavailable" && reason === "Breakdown" && (
-        <p className="text-xs text-gray-600">For a breakdown, also <Link href="/downtime/new" className="text-brand-blue">log the downtime event</Link>: that keeps MTTR/MTBF and RCA correct. Logging downtime sets the state automatically.</p>
+        <p className="text-xs text-gray-600">For a breakdown, also <Link href="/downtime/new" className="text-brand">log the downtime event</Link>: that keeps MTTR/MTBF and RCA correct. Logging downtime sets the state automatically.</p>
       )}
       {state.error && <p role="alert" className="text-sm text-crit">{state.error}</p>}
       {state.ok && <p className="text-sm text-ok">{state.ok}</p>}

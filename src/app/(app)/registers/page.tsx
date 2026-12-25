@@ -34,14 +34,14 @@ export default async function RegistersPage() {
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {list.map((r) => (
               <li key={r.id}>
-                <Link href={`/registers/${r.key}`} className="card flex items-center justify-between gap-3 hover:border-brand-blue">
+                <Link href={`/registers/${r.key}`} className="card flex items-center justify-between gap-3 hover:border-brand">
                   <div>
                     <div className="font-semibold">{r.title}</div>
                     <div className="text-xs text-gray-500">{r.document_no}</div>
                   </div>
                   <div className="text-right text-xs text-gray-500">
                     <div>{counts.get(r.id) ?? 0} values today</div>
-                    {r.monitor && <div className="text-brand-blue">Monitored</div>}
+                    {r.monitor && <div className="text-brand">Monitored</div>}
                   </div>
                 </Link>
               </li>

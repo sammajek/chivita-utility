@@ -11,7 +11,7 @@ export default async function ScanPage({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const supabase = await createClient();
   const { data } = sp.p ? await supabase.from("patrol_points").select("id, name, area, area_label, location, checks").eq("id", sp.p).eq("active", true).maybeSingle() : { data: null };
-  if (!data || !sp.c) return <p className="card text-sm">This patrol label is not recognised. <Link href="/patrol" className="text-brand-blue">Patrols</Link></p>;
+  if (!data || !sp.c) return <p className="card text-sm">This patrol label is not recognised. <Link href="/patrol" className="text-brand">Patrols</Link></p>;
   const pt = data as { id: string; name: string; area: string | null; area_label: string | null; location: string | null; checks: string[] };
   return (
     <div className="space-y-4">

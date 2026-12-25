@@ -10,7 +10,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * Series colours: reference categorical slots 1–2 (validated for colour-blind separation and contrast).
  */
 export const SERIES = ["#2a78d6", "#eb6834"] as const;
-const INK = "#0b0b0b", INK2 = "#52514e", MUTED = "#898781", GRID = "#e1e0d9", BASE = "#c3c2b7", SURFACE = "#ffffff";
+// theme-aware (light and dark values are set in globals.css)
+const INK = "var(--chart-ink)", INK2 = "var(--chart-ink2)", MUTED = "var(--chart-muted)", GRID = "var(--chart-grid)", BASE = "var(--chart-base)", SURFACE = "var(--chart-surface)";
 
 function useWidth(min = 280) {
   const ref = useRef<HTMLDivElement>(null);

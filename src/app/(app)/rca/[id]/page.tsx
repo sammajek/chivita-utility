@@ -29,7 +29,7 @@ export default async function RcaPage({ params, searchParams }: { params: Promis
   const canEdit = can(profile, "engineer_tasks");
   return (
     <div className="space-y-4">
-      <Link href="/rca" className="text-sm text-brand-blue">← RCA register</Link>
+      <Link href="/rca" className="text-sm text-brand">← RCA register</Link>
       <h1 className="page-title">{title}</h1>
       {sp.saved && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-ok">Saved.</p>}
       <RcaForm r={r} assets={assets} lists={l} readOnly={!canEdit} />

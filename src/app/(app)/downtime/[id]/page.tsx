@@ -19,7 +19,7 @@ interface Followup {
 }
 
 const STAGE_STYLE: Record<string, string> = {
-  containment: "bg-amber-100 text-warn", further_action: "bg-blue-100 text-brand-blue", resolved: "bg-green-100 text-ok",
+  containment: "bg-amber-100 text-warn", further_action: "bg-blue-100 text-brand", resolved: "bg-green-100 text-ok",
 };
 
 export default async function DowntimeDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -50,7 +50,7 @@ export default async function DowntimeDetail({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-4">
-      <Link href="/downtime" className="text-sm text-brand-blue">← Downtime log</Link>
+      <Link href="/downtime" className="text-sm text-brand">← Downtime log</Link>
       <div className="card space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="page-title">{e.event_no} {e.is_demo && <DemoBadge />}</h1>
@@ -76,8 +76,8 @@ export default async function DowntimeDetail({ params }: { params: Promise<{ id:
           {row("Equipment now", e.asset ? `${e.asset.op_state}${e.asset.op_reason ? ` (${e.asset.op_reason})` : ""}` : null)}
         </dl>
         <div className="flex flex-wrap gap-3 text-sm">
-          {canAct && <Link href={`/downtime/new?id=${id}`} className="text-brand-blue">Update event</Link>}
-          {e.rcas[0] && <Link href={`/rca/${e.rcas[0].id}`} className="text-brand-blue">{e.rcas[0].rca_no}</Link>}
+          {canAct && <Link href={`/downtime/new?id=${id}`} className="text-brand">Update event</Link>}
+          {e.rcas[0] && <Link href={`/rca/${e.rcas[0].id}`} className="text-brand">{e.rcas[0].rca_no}</Link>}
         </div>
       </div>
 

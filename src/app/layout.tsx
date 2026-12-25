@@ -12,12 +12,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#e30613",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0f766e" }, { media: "(prefers-color-scheme: dark)", color: "#042f2e" }],
 };
+
+// Runs before the page paints: the chosen theme (or the phone's setting) without a white flash.
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.classList.add("dark")}catch(e){}})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body className={`${inter.variable} antialiased`}>{children}</body>
     </html>
   );

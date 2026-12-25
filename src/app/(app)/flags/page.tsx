@@ -48,6 +48,10 @@ const KIND: Record<string, string> = {
   pm_early_failure: "Breakdown soon after PM",
   hours_check: "Running-hours data",
   photo_reuse: "Reused photo refused",
+  meeting_action_overdue: "Meeting action overdue",
+  adhoc_overdue: "Ad-hoc task overdue",
+  duty_scan_suspect: "Check-in scan doubtful",
+  duty_not_scanned: "On duty, not scanned at site",
 };
 const SEV: Record<string, string> = { critical: "border-l-crit", warning: "border-l-warn", info: "border-l-gray-300" };
 const LEVEL = ["Reminder", "Escalated to on-duty engineer", "Escalated to shift manager"];
@@ -74,7 +78,7 @@ export default async function FlagsPage({ searchParams }: { searchParams: Promis
           <h1 className="page-title">Flags</h1>
           <p className="page-sub">Raised automatically every 5 minutes: missing or late readings, out-of-spec values, no check-in, open downtime, overdue RCAs.</p>
         </div>
-        <Link href={closed ? "/flags" : "/flags?show=closed"} className="text-sm text-brand-blue">{closed ? "Open flags" : "Closed flags"}</Link>
+        <Link href={closed ? "/flags" : "/flags?show=closed"} className="text-sm text-brand">{closed ? "Open flags" : "Closed flags"}</Link>
       </div>
       <ul className="space-y-2">
         {flags.map((f) => (

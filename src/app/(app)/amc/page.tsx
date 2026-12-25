@@ -15,7 +15,7 @@ interface Visit { id: string; contract_id: string; month: string; visit_date: st
 
 const CELL: Record<Exclude<AmcStatus, null>, { text: string; cls: string }> = {
   done: { text: "Done", cls: "bg-green-100 text-ok" },
-  planned: { text: "Planned", cls: "bg-blue-50 text-brand-blue" },
+  planned: { text: "Planned", cls: "bg-blue-50 text-brand" },
   past_due: { text: "Past due", cls: "bg-red-100 text-crit font-semibold" },
   extra: { text: "Done (unplanned)", cls: "bg-green-50 text-ok" },
 };

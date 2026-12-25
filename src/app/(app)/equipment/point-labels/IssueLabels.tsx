@@ -23,7 +23,7 @@ export function IssueLabels({ ids, labelled }: { ids: string[]; labelled: number
       {s.labels && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 print:grid-cols-3">
           {s.labels.map((l) => (
-            <div key={l.id} className="flex break-inside-avoid items-center gap-2 rounded border-2 border-brand-blue p-2">
+            <div key={l.id} className="flex break-inside-avoid items-center gap-2 rounded border-2 border-brand p-2">
               <div className="h-24 w-24 shrink-0" dangerouslySetInnerHTML={{ __html: l.svg }} />
               <div className="min-w-0 text-sm">
                 <Logo height={16} />

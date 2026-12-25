@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const SLOT_STYLE: Record<SlotState, string> = {
   done: "border-green-300 bg-green-50 text-ok",
-  open: "border-brand-blue bg-blue-50 text-brand-blue",
+  open: "border-brand bg-blue-50 text-brand",
   due: "border-amber-300 bg-amber-50 text-warn",
   missing: "border-red-300 bg-red-50 text-crit",
   upcoming: "border-gray-200 bg-white text-gray-400",
@@ -86,7 +86,7 @@ export default async function RegisterEntryPage({ params, searchParams }: { para
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <Link href="/registers" className="text-sm text-brand-blue">← Equipment Registers</Link>
+          <Link href="/registers" className="text-sm text-brand">← Equipment Registers</Link>
           <h1 className="page-title">{register.title}</h1>
           <p className="page-sub">
             {register.document_no} · {register.area === "U1" ? "Utility 1" : "Utility 2"}
@@ -138,7 +138,7 @@ export default async function RegisterEntryPage({ params, searchParams }: { para
       </div>
       <p className="text-xs text-gray-500">
         Due {formatLagos(due)} · opens {formatLagos(opens)} · flagged missing {missingMin} min after the slot time.
-        <span className="ml-1">Key: <span className="text-ok">✓ done</span> · <span className="text-brand-blue">open</span> ·
+        <span className="ml-1">Key: <span className="text-ok">✓ done</span> · <span className="text-brand">open</span> ·
         <span className="text-warn"> due</span> · <span className="text-crit">! missing</span> · <span className="text-gray-400">not open yet</span></span>
       </p>
 

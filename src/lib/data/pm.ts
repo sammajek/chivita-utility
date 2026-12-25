@@ -12,6 +12,8 @@ export interface PmTask {
   hours_interval: number | null;
   document_no: string;
   asset: { code: string; name: string; criticality?: string | null } | null;
+  assigned_to?: string | null;
+  assignee?: { full_name: string } | null;
 }
 
 export interface PmCompletion {
@@ -31,7 +33,7 @@ export async function loadPmTasks(freq?: PmFrequency, area?: string): Promise<Pm
   const supabase = await createClient();
   let q = supabase
     .from("pm_tasks")
-    .select("id, frequency, register_sn, equipment_as_written, asset_id, area, tasks, hours_interval, document_no, asset:assets(code, name, criticality)")
+    .select("id, frequency, register_sn, equipment_as_written, asset_id, area, tasks, hours_interval, document_no, asset:assets(code, name, criticality), assigned_to, assignee:profiles!pm_tasks_assigned_to_fkey(full_name)")
     .eq("active", true)
     .order("register_sn");
   if (freq) q = q.eq("frequency", freq);

@@ -37,7 +37,7 @@ export default async function RcaListPage() {
             {awaiting.map((e) => (
               <li key={e.id} className="flex justify-between gap-2">
                 <span>{e.event_no} · {e.asset?.code} · <span className="text-gray-500">{e.rca_reason}</span></span>
-                {canEdit && <Link href={`/rca/new?downtime=${e.id}`} className="shrink-0 text-brand-blue">Start</Link>}
+                {canEdit && <Link href={`/rca/new?downtime=${e.id}`} className="shrink-0 text-brand">Start</Link>}
               </li>
             ))}
           </ul>
@@ -51,7 +51,7 @@ export default async function RcaListPage() {
               const late = r.target_date && r.target_date < today && !r.status.startsWith("Closed");
               return (
                 <tr key={r.id}>
-                  <td className="code"><Link href={`/rca/${r.id}`} className="text-brand-blue">{r.rca_no}</Link>{r.is_demo && <span className="ml-1"><DemoBadge /></span>}</td>
+                  <td className="code"><Link href={`/rca/${r.id}`} className="text-brand">{r.rca_no}</Link>{r.is_demo && <span className="ml-1"><DemoBadge /></span>}</td>
                   <td className="code">{r.asset?.code ?? "—"}</td>
                   <td className="max-w-md">{r.problem}</td>
                   <td>{r.category_6m ?? "—"}</td>

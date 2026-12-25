@@ -85,9 +85,9 @@ export function LiveCheck({ sessionId, expiresAt, mode, assetCode, assetName, po
 
       {!done && (
         <ol className="flex gap-2 text-xs font-semibold">
-          {mode === "before_after" && <li className={`rounded px-2 py-1 ${shots.before ? "bg-green-100 text-ok" : stage === "before" ? "bg-brand-blue text-white" : "bg-gray-100"}`}>1 Before</li>}
-          <li className={`rounded px-2 py-1 ${shots.after ? "bg-green-100 text-ok" : stage === "after" ? "bg-brand-blue text-white" : "bg-gray-100"}`}>{mode === "before_after" ? "2" : "1"} After</li>
-          <li className={`rounded px-2 py-1 ${!stage ? "bg-brand-blue text-white" : "bg-gray-100"}`}>{mode === "before_after" ? "3" : "2"} Result</li>
+          {mode === "before_after" && <li className={`rounded px-2 py-1 ${shots.before ? "bg-green-100 text-ok" : stage === "before" ? "bg-brand text-on-brand" : "bg-gray-100"}`}>1 Before</li>}
+          <li className={`rounded px-2 py-1 ${shots.after ? "bg-green-100 text-ok" : stage === "after" ? "bg-brand text-on-brand" : "bg-gray-100"}`}>{mode === "before_after" ? "2" : "1"} After</li>
+          <li className={`rounded px-2 py-1 ${!stage ? "bg-brand text-on-brand" : "bg-gray-100"}`}>{mode === "before_after" ? "3" : "2"} Result</li>
         </ol>
       )}
 

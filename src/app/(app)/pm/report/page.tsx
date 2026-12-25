@@ -68,7 +68,7 @@ export default async function PmReport({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-center gap-2">
-        <Link href="/pm" className="text-sm text-brand-blue">← PM</Link>
+        <Link href="/pm" className="text-sm text-brand">← PM</Link>
       </div>
       <form className="no-print card flex flex-wrap items-end gap-2">
         <label className="text-xs">Frequency<select name="freq" defaultValue={sp.freq ?? ""} className="input py-2"><option value="">All</option>{PM_FREQUENCIES.map((f) => <option key={f} value={f}>{FREQ_LABEL[f]}</option>)}</select></label>
@@ -76,7 +76,7 @@ export default async function PmReport({ searchParams }: { searchParams: Promise
         <label className="text-xs">To<input type="date" name="to" defaultValue={to} max={today} className="input py-2" /></label>
         <label className="text-xs">Area<select name="area" defaultValue={area} className="input py-2"><option value="">Both</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select></label>
         <button className="btn-secondary min-h-10">Show</button>
-        <Link href={qs({ from: addDays(today, -30), to: today })} className="text-sm text-brand-blue">Last 30 days</Link>
+        <Link href={qs({ from: addDays(today, -30), to: today })} className="text-sm text-brand">Last 30 days</Link>
       </form>
 
       <div className="flex items-start justify-between gap-3">

@@ -44,7 +44,7 @@ export default async function HoursCrossCheck({ searchParams }: { searchParams: 
       <div>
         <h1 className="page-title">Running-Hours Cross-Check</h1>
         <p className="page-sub">Compressor services fall due by calendar (PM schedule) <b>or</b> by running hours, whichever comes first.
-          <Link href="/pm" className="ml-2 text-brand-blue">← Preventive Maintenance</Link></p>
+          <Link href="/pm" className="ml-2 text-brand">← Preventive Maintenance</Link></p>
       </div>
       <div className="flex flex-wrap gap-2 text-sm">
         {[["", "Both areas"], ["U1", "Utility 1"], ["U2", "Utility 2"]].map(([v, l]) => (
@@ -80,7 +80,7 @@ export default async function HoursCrossCheck({ searchParams }: { searchParams: 
         return (
           <section key={m.asset_id} className="card space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-semibold"><Link href={`/equipment/${encodeURIComponent(m.code)}`} className="text-brand-blue">{m.code}</Link> {m.name}</h2>
+              <h2 className="font-semibold"><Link href={`/equipment/${encodeURIComponent(m.code)}`} className="text-brand">{m.code}</Link> {m.name}</h2>
               <span className="text-sm">Counter: <b className="tabular-nums">{n0(m.hours)} h</b>
                 <span className="text-xs text-gray-500">{m.read_at ? ` · ${formatLagos(m.read_at)}` : ""} · {m.area}{m.op_state !== "available" ? ` · ${m.op_state}` : ""}</span></span>
             </div>

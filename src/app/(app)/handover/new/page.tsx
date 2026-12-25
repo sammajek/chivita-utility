@@ -22,7 +22,7 @@ export default async function NewHandover() {
     return (
       <div className="space-y-3">
         <h1 className="page-title">Write Handover</h1>
-        <p className="card text-sm text-gray-600">You are not checked in. <Link href="/duty" className="text-brand-blue">Check in on the On duty page</Link> first.</p>
+        <p className="card text-sm text-gray-600">You are not checked in. <Link href="/duty" className="text-brand">Check in on the On duty page</Link> first.</p>
       </div>
     );
   }

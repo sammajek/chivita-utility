@@ -24,7 +24,7 @@ export default async function PointLabelsPage({ searchParams }: { searchParams: 
       <div className="no-print">
         <h1 className="page-title">Maintenance-Point Labels</h1>
         <p className="page-sub">QR labels for components (strainers, filters, traps…). Fix each label on or next to its component.
-          <Link href="/equipment/labels" className="ml-2 text-brand-blue">Machine labels →</Link></p>
+          <Link href="/equipment/labels" className="ml-2 text-brand">Machine labels →</Link></p>
       </div>
       <form className="no-print flex flex-wrap items-end gap-2">
         <select name="area" defaultValue={sp.area ?? ""} className="input max-w-[10rem] py-2"><option value="">Both areas</option><option value="U1">Utility 1</option><option value="U2">Utility 2</option></select>

@@ -20,7 +20,7 @@ export function FollowupForm({ downtimeId, canResolve, hasEnd }: { downtimeId: s
         {Object.entries(STAGE_LABEL).map(([k, l]) => {
           const disabled = k === "resolved" && (!canResolve || !hasEnd);
           return (
-            <label key={k} className={`flex min-h-12 items-center gap-2 rounded-lg border px-3 text-sm ${stage === k ? "border-brand-blue bg-blue-50" : ""} ${disabled ? "opacity-50" : ""}`}>
+            <label key={k} className={`flex min-h-12 items-center gap-2 rounded-lg border px-3 text-sm ${stage === k ? "border-brand bg-blue-50" : ""} ${disabled ? "opacity-50" : ""}`}>
               <input type="radio" name="stage" value={k} checked={stage === k} disabled={disabled} onChange={() => setStage(k)} className="h-5 w-5" />
               {l}
             </label>

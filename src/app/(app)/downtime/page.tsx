@@ -15,7 +15,7 @@ interface Ev {
 
 const FU_LABEL: Record<string, string> = { containment: "Contained", further_action: "Further action", resolved: "Resolved" };
 const FU_STYLE: Record<string, string> = {
-  containment: "bg-amber-100 text-warn", further_action: "bg-blue-100 text-brand-blue", resolved: "bg-green-100 text-ok",
+  containment: "bg-amber-100 text-warn", further_action: "bg-blue-100 text-brand", resolved: "bg-green-100 text-ok",
 };
 
 export default async function DowntimePage({ searchParams }: { searchParams: Promise<{ saved?: string; open?: string }> }) {
@@ -39,7 +39,7 @@ export default async function DowntimePage({ searchParams }: { searchParams: Pro
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="page-title">Downtime Log &amp; Analysis</h1>
-          <Link href={sp.open ? "/downtime" : "/downtime?open=1"} className="text-sm text-brand-blue">{sp.open ? "Show all" : "Open events only"}</Link>
+          <Link href={sp.open ? "/downtime" : "/downtime?open=1"} className="text-sm text-brand">{sp.open ? "Show all" : "Open events only"}</Link>
         </div>
         {canLog && <Link href="/downtime/new" className="btn-primary">+ Log downtime</Link>}
       </div>
@@ -52,7 +52,7 @@ export default async function DowntimePage({ searchParams }: { searchParams: Pro
               const hrs = hoursInPeriod(e as never, new Date(0), new Date(8.64e15));
               return (
                 <tr key={e.id}>
-                  <td className="code"><Link href={`/downtime/${e.id}`} className="text-brand-blue">{e.event_no}</Link>{e.is_demo && <span className="ml-1"><DemoBadge /></span>}</td>
+                  <td className="code"><Link href={`/downtime/${e.id}`} className="text-brand">{e.event_no}</Link>{e.is_demo && <span className="ml-1"><DemoBadge /></span>}</td>
                   <td className="whitespace-nowrap">{formatLagos(e.start_at)}<span className="block text-xs text-gray-500">{e.shift} shift</span></td>
                   <td><b>{e.asset?.code}</b><span className="block text-xs text-gray-500">{e.asset?.name}</span></td>
                   <td>{e.downtime_type}<span className="block text-xs text-gray-500">{e.failure_category} → {e.failure_mode}</span></td>
@@ -62,14 +62,14 @@ export default async function DowntimePage({ searchParams }: { searchParams: Pro
                       <span className={`rounded px-2 py-0.5 text-xs font-semibold ${e.status === "Closed" ? "bg-gray-100" : "bg-amber-100 text-warn"}`}>{e.status}</span>
                       {e.followup_stage && <span className={`rounded px-2 py-0.5 text-xs font-semibold ${FU_STYLE[e.followup_stage]}`}>{FU_LABEL[e.followup_stage]}</span>}
                       {e.rca_required && (e.rcas.length
-                        ? <Link href={`/rca/${e.rcas[0].id}`} className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-brand-blue">{e.rcas[0].rca_no}</Link>
+                        ? <Link href={`/rca/${e.rcas[0].id}`} className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-brand">{e.rcas[0].rca_no}</Link>
                         : <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-crit" title={e.rca_reason ?? ""}>RCA required</span>)}
                     </div>
                   </td>
                   <td className="whitespace-nowrap text-sm">
-                    <Link href={`/downtime/${e.id}`} className="font-semibold text-brand-blue">Follow up</Link>
-                    {canLog && <><span className="text-gray-300"> · </span><Link href={`/downtime/new?id=${e.id}`} className="text-brand-blue">Update</Link></>}
-                    {canRca && e.rca_required && !e.rcas.length && <><span className="text-gray-300"> · </span><Link href={`/rca/new?downtime=${e.id}`} className="text-brand-blue">Start RCA</Link></>}
+                    <Link href={`/downtime/${e.id}`} className="font-semibold text-brand">Follow up</Link>
+                    {canLog && <><span className="text-gray-300"> · </span><Link href={`/downtime/new?id=${e.id}`} className="text-brand">Update</Link></>}
+                    {canRca && e.rca_required && !e.rcas.length && <><span className="text-gray-300"> · </span><Link href={`/rca/new?downtime=${e.id}`} className="text-brand">Start RCA</Link></>}
                   </td>
                 </tr>
               );

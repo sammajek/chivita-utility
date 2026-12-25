@@ -16,7 +16,7 @@ export default function SignupPage() {
         </div>
         <p className="mt-6 text-center text-xs text-gray-500">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-brand-blue underline">
+          <Link href="/login" className="font-medium text-brand underline">
             Sign in
           </Link>
         </p>

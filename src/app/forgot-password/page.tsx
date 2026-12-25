@@ -13,7 +13,7 @@ export default function ForgotPasswordPage() {
         </div>
         <div className="card"><RequestResetForm /></div>
         <p className="mt-6 text-center text-xs text-gray-500">
-          <Link href="/login" className="font-medium text-brand-blue underline">Back to sign in</Link> · No email arriving? Ask an admin to set a temporary password for you (Admin → Users).
+          <Link href="/login" className="font-medium text-brand underline">Back to sign in</Link> · No email arriving? Ask an admin to set a temporary password for you (Admin → Users).
         </p>
       </div>
     </main>

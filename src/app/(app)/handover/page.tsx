@@ -54,7 +54,7 @@ export default async function HandoverList() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td><Link href={`/handover/${r.id}`} className="font-semibold text-brand-blue">{SHIFT_LABELS[r.shift]} · {r.shift_date}</Link>
+                <td><Link href={`/handover/${r.id}`} className="font-semibold text-brand">{SHIFT_LABELS[r.shift]} · {r.shift_date}</Link>
                   {r.is_demo && <span className="ml-1 rounded bg-purple-100 px-1 text-[10px] font-bold uppercase text-purple-700">Demo</span>}</td>
                 <td>{r.areas.join(" + ")}</td>
                 <td>{names.get(r.recorded_by_id) ?? "—"}<span className="block text-xs text-gray-500">{formatLagos(r.recorded_at)}</span></td>
