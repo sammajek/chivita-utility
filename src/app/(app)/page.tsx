@@ -92,23 +92,25 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               {" · "}{d.compliance.pct === null ? "No Readings Due Yet Today" : <>Readings on Time Today: <b>{d.compliance.pct.toFixed(0)}%</b></>}
               {d.openDowntime ? <> · {d.openDowntime} Open Downtime Event{d.openDowntime === 1 ? "" : "s"}</> : null}
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="@container mt-5">
+            <div className="grid grid-cols-2 gap-2 @xl:grid-cols-4">
               {([["/registers", "Log Readings"], ["/downtime/new", "Report Downtime"], ["/pm?mine=1", "My PM Tasks"], ["/meetings", "Meetings"]] as const).map(([href, label]) => (
-                <Link key={href} href={href} className="flex min-h-14 items-center gap-2 rounded-2xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900 shadow-sm transition hover:border-brand hover:shadow-md">
+                <Link key={href} href={href} className="flex min-h-14 min-w-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold leading-tight text-gray-900 shadow-sm transition hover:border-brand hover:shadow-md">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><NavIcon href={href.split("?")[0].replace("/new", "")} /></span>
-                  {label}
+                  <span className="min-w-0">{label}</span>
                 </Link>
               ))}
+            </div>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3 self-start">
             <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-medium text-gray-500">Open flags</p>
+              <p className="text-xs font-medium text-gray-500">Open Flags</p>
               <p className={`mt-1 text-3xl font-bold tabular-nums ${d.criticalFlags ? "text-crit" : d.openFlags ? "text-warn" : "text-ok"}`}>{d.openFlags}</p>
               <Link href="/flags" className="mt-2 inline-block text-xs font-semibold text-brand">Open Flags →</Link>
             </div>
             <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-medium text-gray-500">Equipment down</p>
+              <p className="text-xs font-medium text-gray-500">Equipment Down</p>
               <p className={`mt-1 text-3xl font-bold tabular-nums ${down.length ? "text-crit" : "text-ok"}`}>{down.length}</p>
               <Link href="/equipment" className="mt-2 inline-block text-xs font-semibold text-brand">Equipment →</Link>
             </div>
