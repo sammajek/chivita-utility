@@ -5,6 +5,7 @@ import { formatLagos, lagosDate, lagosInstant, SHIFT_LABELS, shiftAt } from "@/l
 import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { DemoBadge } from "@/components/StatusBadge";
 import { CheckInForm, VerifyPresenceForm } from "./DutyForms";
+import { QrScanner } from "@/components/QrScanner";
 import { PreviousHandover } from "../handover/PreviousHandover";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,11 @@ export default async function DutyPage({ searchParams }: { searchParams: Promise
   const officeOpen = lagosNow.getUTCDay() >= 1 && lagosNow.getUTCDay() <= 5 && lagosNow.getUTCHours() >= oStart && lagosNow.getUTCHours() < oEnd;
   const manualOn = (hours ?? []).find((h) => h.key === "duty_manual_checkin")?.value === "1";
   const today = lagosDate(new Date());
+  // QR check-in applies in an area once its check-in labels are issued; until then the normal check-in is used there
+  const { data: locs } = await supabase.from("duty_locations").select("area").eq("active", true).not("code_issued_at", "is", null);
+  const labelAreas = new Set(((locs ?? []) as { area: string }[]).map((l) => l.area));
+  const myLabelled = profile.areas.filter((a) => labelAreas.has(a));
+  const noLabelsYet = myLabelled.length === 0;
   const { data: scanData } = await supabase.from("duty_scans").select("profile_id, purpose, scanned_at, gps_status, location:duty_locations(name)")
     .in("purpose", ["check_in", "check_out"]).gte("scanned_at", lagosInstant(today, 0).toISOString()).order("scanned_at");
   const scans = (scanData ?? []) as unknown as { profile_id: string; purpose: string; scanned_at: string; gps_status: string; location: { name: string } | null }[];
@@ -92,12 +98,28 @@ export default async function DutyPage({ searchParams }: { searchParams: Promise
               {(() => { const o = officeDay(profile.id); return o.arrived
                 ? <p className="font-semibold text-ok">✓ Arrived today at {formatLagos(o.arrived.scanned_at).slice(-5)} ({o.arrived.location?.name}){o.left ? ` · left at ${formatLagos(o.left.scanned_at).slice(-5)}` : ""}</p>
                 : <p className="font-semibold text-warn">You have not checked in today.</p>; })()}
-              <p>You work office hours ({officeLabel}). <b>Scan the check-in QR label</b> at your location with your phone camera when you arrive, and scan it again when you leave (tap “Check Out (Leaving)”). Covering a shift? Scan and choose “check in to the shift”.</p>
+              {noLabelsYet ? (
+                <p className="text-sm text-gray-600">You work office hours ({officeLabel}). Arrival and leaving scans start once the check-in QR labels are put up in your area. Covering a shift now? Use the check-in below.</p>
+              ) : (
+                <>
+                  <p className="text-sm text-gray-600">You work office hours ({officeLabel}). Tap the button when you arrive and again when you leave, and point the camera at the check-in QR label.</p>
+                  <QrScanner label={officeDay(profile.id).arrived ? "Scan to Check Out (Leaving)" : "I'm On Duty"} />
+                </>
+              )}
             </>
-          ) : (
-            <p><b>Scan the check-in QR label at your location</b> with your phone camera when you start your shift: it records the server time and checks your position. There is no on-screen check-in button. If nobody checks in within 30 minutes of shift start, the section manager is alerted.</p>
+          ) : noLabelsYet ? null : (
+            <>
+              <p className="text-sm text-gray-600">Tap the button at the start of your shift and point the camera at the check-in QR label at your location. It records the server time and checks your position. If nobody checks in within 30 minutes of shift start, the section manager is alerted.</p>
+              <QrScanner />
+            </>
           )}
-          {!mine && manualOn && (
+          {!mine && noLabelsYet && (
+            <div className="space-y-2">
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-warn">Check-in QR labels are not up in your area yet, so check in here for now. Once the labels are put up, the button opens the camera to scan them instead.</p>
+              <CheckInForm defaultAreas={profile.areas} />
+            </div>
+          )}
+          {!mine && manualOn && !noLabelsYet && (
             <details className="rounded-lg border border-amber-300 bg-amber-50 p-3">
               <summary className="cursor-pointer text-sm font-semibold text-warn">Emergency Check-In (QR Labels Unavailable)</summary>
               <p className="my-2 text-xs text-gray-600">Turned on by an admin while labels are damaged or missing. Turn it off in Admin → Settings (duty_manual_checkin = 0) once labels are back.</p>

@@ -17,7 +17,7 @@ export function CheckInForm({ defaultAreas }: { defaultAreas: string[] }) {
       </div>
       {state.error && <p className="text-sm text-crit">{state.error}</p>}
       {state.ok && <p className="text-sm text-ok">{state.ok}</p>}
-      <button className="btn-primary w-full" disabled={pending}>{pending ? "…" : "I'm on duty"}</button>
+      <button className="btn-primary w-full" disabled={pending}>{pending ? "…" : "I'm On Duty"}</button>
     </form>
   );
 }

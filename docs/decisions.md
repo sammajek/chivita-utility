@@ -453,3 +453,10 @@ Each entry: date, decision, who decided, notes.
 - **pH by camera:** the on-duty person photographs each pH meter with the live camera; gallery photos are refused. The phone reads the number (OCR on the device, nothing is sent outside) and locks it. If it can't be read, the person types it and the photo stays with the handover as the reference. Reused photos are refused. Photos show on the handover page.
 - **Capitalisation:** headings, buttons, tabs, table headers, labels and status names use Title Case. Units and codes are kept as written (pH, kWh, m³, PM, RCA, QR).
 - Dashboard open-flag count is now exact. It was capped at 1,000 by the database's row limit.
+
+## 2026-12-26 — "I'm On Duty" opens the camera; plain check-in until labels are up
+
+- The On Duty page has an **"I'm On Duty"** button. Tapping it opens the live camera and reads the check-in QR label inside the app; the phone decodes it, with no outside service. It only follows this app's own check-in links.
+  Office-hours staff who have already arrived see "Scan to Check Out (Leaving)".
+- **QR becomes compulsory per area once that area's labels are issued.** Until then the button does a plain check-in, so the team is not locked out before labels are printed. This is enforced in the database.
+  The admin emergency setting `duty_manual_checkin` still overrides this, e.g. if labels are damaged.

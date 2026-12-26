@@ -116,6 +116,11 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b3
 do $$ begin
   begin perform public.check_in('{U1}'); raise exception 'manual check-in must be refused';
   exception when sqlstate 'P0001' then null; end;
+  -- an area with no labels issued yet still allows the plain check-in (rolled back here)
+  begin
+    perform public.check_in('{U2}');
+    raise exception using errcode = 'XX901', message = 'allowed';
+  exception when sqlstate 'XX901' then null; end;
 end $$;
 
 -- office-hours staff (8am–5pm): first scan = arrival, "check_out" = leaving; no shift session is opened.
