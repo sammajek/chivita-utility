@@ -38,15 +38,16 @@ export default async function DutyLocations({ searchParams }: { searchParams: Pr
   // per person: days checked in, late office arrivals, doubtful scans
   const minOfDay = (iso: string) => { const t = formatLagos(iso).slice(-5); return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); };
   const summary = [...rows.reduce((m, r) => {
-    const x = m.get(r.profile_id) ?? { name: r.person.full_name, office: r.person.work_pattern === "office", days: new Set<string>(), late: 0, doubtful: 0, scans: 0 };
+    const x = m.get(r.profile_id) ?? { name: r.person.full_name, officeDays: new Set<string>(), shiftDays: new Set<string>(), days: new Set<string>(), late: 0, doubtful: 0, scans: 0 };
     x.scans++;
     if (r.gps_status !== "inside" && r.gps_status !== "no_site_position") x.doubtful++;
     if (r.purpose === "check_in" || r.purpose === "shift_check_in") {
       const day = lagosDate(new Date(r.scanned_at));
       if (!x.days.has(day)) { x.days.add(day); if (r.purpose === "check_in" && minOfDay(r.scanned_at) > lateAfterMin) x.late++; }
+      (r.purpose === "check_in" ? x.officeDays : x.shiftDays).add(day);
     }
     return m.set(r.profile_id, x);
-  }, new Map<string, { name: string; office: boolean; days: Set<string>; late: number; doubtful: number; scans: number }>()).entries()]
+  }, new Map<string, { name: string; officeDays: Set<string>; shiftDays: Set<string>; days: Set<string>; late: number; doubtful: number; scans: number }>()).entries()]
     .sort((a, b) => a[1].name.localeCompare(b[1].name));
   const exportQs = new URLSearchParams({ ...periodParams(per), ...(sp.who ? { who: sp.who } : {}) });
   const isAdmin = can(profile, "manager_tasks");
@@ -97,13 +98,13 @@ export default async function DutyLocations({ searchParams }: { searchParams: Pr
         {summary.length === 0 ? <p className="text-sm text-gray-500">No scans in this period.</p> : (
           <div className="table-wrap">
             <table className="data-table text-sm">
-              <thead><tr><th>Person</th><th>Pattern</th><th className="num">Days Checked In</th><th className="num">Late Arrivals</th><th className="num">Doubtful Scans</th><th className="num">All Scans</th></tr></thead>
+              <thead><tr><th>Person</th><th>Pattern (Days)</th><th className="num">Days Checked In</th><th className="num">Late Arrivals</th><th className="num">Doubtful Scans</th><th className="num">All Scans</th></tr></thead>
               <tbody>{summary.map(([id, x]) => (
                 <tr key={id}>
                   <td><Link href={`/duty/locations?${new URLSearchParams({ ...periodParams(per), who: id })}`} className="text-brand">{x.name}</Link></td>
-                  <td>{x.office ? "Office hours" : "Shift"}</td>
+                  <td>{[x.officeDays.size ? `Office Hours (${x.officeDays.size})` : "", x.shiftDays.size ? `Shift (${x.shiftDays.size})` : ""].filter(Boolean).join(" · ") || "—"}</td>
                   <td className="num">{x.days.size}</td>
-                  <td className={`num ${x.late ? "text-warn" : ""}`}>{x.office ? x.late : "–"}</td>
+                  <td className={`num ${x.late ? "text-warn" : ""}`}>{x.officeDays.size ? x.late : "–"}</td>
                   <td className={`num ${x.doubtful ? "text-crit" : ""}`}>{x.doubtful}</td>
                   <td className="num">{x.scans}</td>
                 </tr>

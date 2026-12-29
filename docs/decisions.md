@@ -460,3 +460,11 @@ Each entry: date, decision, who decided, notes.
   Office-hours staff who have already arrived see "Scan to Check Out (Leaving)".
 - **QR becomes compulsory per area once that area's labels are issued.** Until then the button does a plain check-in, so the team is not locked out before labels are printed. This is enforced in the database.
   The admin emergency setting `duty_manual_checkin` still overrides this, e.g. if labels are damaged.
+
+## 2026-12-29 — Rotation between shift work and office hours
+
+- Staff rotate between shift work and office hours. Each person has a **usual pattern** (Admin → Users / Staff).
+  Managers (shift manager and above) schedule **rotations** on On Duty → Work Rotation: a person, shift or office hours, and from/to dates (up to a year).
+  Overlapping rotations are refused. Cancelling needs a reason and is kept in the audit trail.
+- The pattern in force today follows the schedule automatically, checked every 5 minutes. Check-in scans (arrival/leaving vs shift check-in), attendance flags, office alerts and KPIs use it.
+  The attendance report counts office days and shift days separately for rotating staff.

@@ -159,9 +159,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   async function Users({ canEdit }: { canEdit: boolean }) {
-    const { data } = await supabase.from("profiles").select("id, full_name, email, role, areas, active, staff_id, phone, whatsapp, work_pattern, default_shift, alerts").order("active").order("full_name");
+    const { data } = await supabase.from("profiles").select("id, full_name, email, role, areas, active, staff_id, phone, whatsapp, work_pattern, base_work_pattern, default_shift, alerts").order("active").order("full_name");
     const users = (data ?? []) as { id: string; full_name: string; email: string; role: string; areas: string[]; active: boolean; staff_id: string | null; phone: string | null; whatsapp: string | null;
-      work_pattern: string; default_shift: string | null; alerts: string[] }[];
+      work_pattern: string; base_work_pattern: string; default_shift: string | null; alerts: string[] }[];
     return (
       <div className="space-y-2">
         <p className="text-sm text-gray-600">New people request access from the sign-in page (“Request access”). They stay inactive until you set their role and tick Active.</p>
@@ -182,7 +182,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               ))}
               <label className="flex items-center gap-1"><input type="checkbox" name="active" defaultChecked={u.active} disabled={!canEdit} /> Active</label>
             </div>
-            <PatternFields pattern={u.work_pattern === "office" ? "office" : u.default_shift ?? ""} alerts={u.alerts} disabled={!canEdit} />
+            <PatternFields pattern={u.base_work_pattern === "office" ? "office" : u.default_shift ?? ""} alerts={u.alerts} disabled={!canEdit} />
           </ActionForm>
           {canEdit && (
             <details className="border-t pt-2 text-sm">
@@ -764,6 +764,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 function PatternFields({ pattern, alerts, disabled }: { pattern: string; alerts: string[]; disabled?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm sm:col-span-4">
+      <span className="text-xs font-medium text-gray-600" title="Rotations between shift and office hours are set on On Duty → Work Rotation">Usual Pattern</span>
       <select name="pattern" defaultValue={pattern} disabled={disabled} className="input w-auto py-2">
         <option value="">Shift Worker (Day or Night)</option>
         <option value="day">Shift Worker: Usually Day</option>
@@ -771,9 +772,9 @@ function PatternFields({ pattern, alerts, disabled }: { pattern: string; alerts:
         <option value="office">Office Hours (Mon–Fri 08:00–17:00)</option>
       </select>
       <label className="flex items-center gap-1" title="PM, follow-ups, AMC, calibration, open downtime and RCA flags, e-mailed during office hours">
-        <input type="checkbox" name="alerts" value="maintenance" defaultChecked={alerts.includes("maintenance")} disabled={disabled} /> Maintenance alerts (office hours)</label>
+        <input type="checkbox" name="alerts" value="maintenance" defaultChecked={alerts.includes("maintenance")} disabled={disabled} /> Maintenance Alerts (Office Hours)</label>
       <label className="flex items-center gap-1" title="Daily compliance summary at 07:00">
-        <input type="checkbox" name="alerts" value="digest" defaultChecked={alerts.includes("digest")} disabled={disabled} /> Daily digest e-mail</label>
+        <input type="checkbox" name="alerts" value="digest" defaultChecked={alerts.includes("digest")} disabled={disabled} /> Daily Digest Email</label>
     </div>
   );
 }

@@ -73,7 +73,7 @@ export default async function DutyPage({ searchParams }: { searchParams: Promise
     <div className="space-y-6">
       <div>
         <h1 className="page-title">On Duty</h1>
-        <p className="page-sub">Current shift: {SHIFT_LABELS[cur.shift]}, {cur.shiftDate} · <Link href="/handover" className="text-brand">Handover Notes</Link> · <Link href="/duty/locations" className="text-brand">Check-In Locations &amp; Attendance</Link></p>
+        <p className="page-sub">Current shift: {SHIFT_LABELS[cur.shift]}, {cur.shiftDate} · <Link href="/handover" className="text-brand">Handover Notes</Link> · <Link href="/duty/locations" className="text-brand">Check-In Locations &amp; Attendance</Link> · <Link href="/duty/rotation" className="text-brand">Work Rotation</Link></p>
       </div>
 
       {canCheckIn && (sp.room === "U1" || sp.room === "U2") && sp.code && <VerifyPresenceForm room={sp.room} code={sp.code} />}
