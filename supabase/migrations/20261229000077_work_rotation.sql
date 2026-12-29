@@ -71,7 +71,6 @@ begin
 end;
 $$;
 revoke execute on function public.profiles_pattern_rotation() from public, anon, authenticated;
-drop trigger if exists profiles_pattern_rotation on public.profiles;
 create trigger profiles_pattern_rotation before insert or update of work_pattern on public.profiles
   for each row execute function public.profiles_pattern_rotation();
 
