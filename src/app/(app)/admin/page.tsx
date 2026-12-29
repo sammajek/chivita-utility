@@ -159,9 +159,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   async function Users({ canEdit }: { canEdit: boolean }) {
-    const { data } = await supabase.from("profiles").select("id, full_name, email, role, areas, active, staff_id, phone, whatsapp, work_pattern, base_work_pattern, default_shift, alerts").order("active").order("full_name");
+    const cols = "id, full_name, email, role, areas, active, staff_id, phone, whatsapp, work_pattern, default_shift, alerts";
+    const first = await supabase.from("profiles").select(`${cols}, base_work_pattern`).order("active").order("full_name");
+    // works before the rotation database change is applied (usual pattern = today's pattern then)
+    const data: unknown[] | null = first.error ? (await supabase.from("profiles").select(cols).order("active").order("full_name")).data : first.data;
     const users = (data ?? []) as { id: string; full_name: string; email: string; role: string; areas: string[]; active: boolean; staff_id: string | null; phone: string | null; whatsapp: string | null;
-      work_pattern: string; base_work_pattern: string; default_shift: string | null; alerts: string[] }[];
+      work_pattern: string; base_work_pattern?: string; default_shift: string | null; alerts: string[] }[];
     return (
       <div className="space-y-2">
         <p className="text-sm text-gray-600">New people request access from the sign-in page (“Request access”). They stay inactive until you set their role and tick Active.</p>
@@ -182,7 +185,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               ))}
               <label className="flex items-center gap-1"><input type="checkbox" name="active" defaultChecked={u.active} disabled={!canEdit} /> Active</label>
             </div>
-            <PatternFields pattern={u.base_work_pattern === "office" ? "office" : u.default_shift ?? ""} alerts={u.alerts} disabled={!canEdit} />
+            <PatternFields pattern={(u.base_work_pattern ?? u.work_pattern) === "office" ? "office" : u.default_shift ?? ""} alerts={u.alerts} disabled={!canEdit} />
           </ActionForm>
           {canEdit && (
             <details className="border-t pt-2 text-sm">

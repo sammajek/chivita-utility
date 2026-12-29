@@ -18,7 +18,7 @@ export default async function RotationPage() {
   const canEdit = can(profile, "shift_manager_tasks");
   const supabase = await createClient();
   const today = lagosDate(new Date());
-  const [{ data: rd }, { data: pd }] = await Promise.all([
+  const [{ data: rd, error: rotErr }, { data: pd }] = await Promise.all([
     supabase.from("work_rotations")
       .select("id, profile_id, pattern, from_date, to_date, note, recorded_at, person:profiles!work_rotations_profile_id_fkey(full_name), by:profiles!work_rotations_recorded_by_id_fkey(full_name)")
       .is("voided_at", null).gte("to_date", addDays(today, -90)).order("from_date"),
@@ -63,7 +63,9 @@ export default async function RotationPage() {
         </p>
       </div>
 
-      {canEdit && (
+      {rotErr && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-warn">Work rotation is being set up and is not available yet. Try again later.</p>}
+
+      {canEdit && !rotErr && (
         <section className="card">
           <h2 className="section-title mb-3">Schedule a Rotation</h2>
           <ActionForm action={addRotation} submit="Save Rotation" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
