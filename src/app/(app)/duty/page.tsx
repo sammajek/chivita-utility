@@ -115,7 +115,7 @@ export default async function DutyPage({ searchParams }: { searchParams: Promise
           )}
           {!mine && noLabelsYet && (
             <div className="space-y-2">
-              <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-warn">Check-in QR labels are not up in your area yet, so check in here for now. Once the labels are put up, the button opens the camera to scan them instead.</p>
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-warn">Check-in QR labels are not up in your area yet, so check in here for now. Once the labels are put up, the button opens the camera to scan them instead.{can(profile, "shift_manager_tasks") && <> <Link href="/duty/locations" className="font-semibold underline">Set Up &amp; Print Labels</Link></>}</p>
               <CheckInForm defaultAreas={profile.areas} />
             </div>
           )}

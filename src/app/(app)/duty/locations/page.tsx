@@ -58,8 +58,19 @@ export default async function DutyLocations({ searchParams }: { searchParams: Pr
       <div>
         <p className="no-print text-sm"><Link href="/duty" className="text-brand">← On Duty</Link></p>
         <h1 className="page-title">Check-In Locations &amp; Attendance</h1>
-        <p className="page-sub">QR labels fixed on site are the only way to check in. Scanning one records who, where and when, with the phone’s GPS position.</p>
+        <p className="page-sub">Staff check in by scanning the QR label fixed at their location. Scanning one records who, where and when, with the phone’s GPS position.</p>
       </div>
+      {isAdmin && (
+        <section className={`card text-sm ${locations.some((l) => l.code_issued_at) ? "" : "border-brand"}`}>
+          <h2 className="section-title mb-2">How to Set Up and Print Check-In Labels</h2>
+          <ol className="list-decimal space-y-1 pl-5 text-gray-700">
+            <li><b>Add a location</b> (form below): stand at the spot, e.g. the Utility 1 control room, and tap “Use my current position”.</li>
+            <li>On the location’s card, tap <b>Issue Code &amp; Print Label</b>, then <b>Print Label</b>. The label is shown only once, so print it straight away (or keep it on a screen).</li>
+            <li>Fix the label at the location. From then on, QR check-in is required in that area: staff tap <b>I’m On Duty</b> and scan it.</li>
+          </ol>
+          {locations.length === 0 && <p className="mt-2 font-medium text-warn">No locations yet: start with step 1 below.</p>}
+        </section>
+      )}
       <details className="no-print card text-sm">
         <summary className="cursor-pointer font-semibold">How Forging Is Caught</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-gray-700">
@@ -75,14 +86,14 @@ export default async function DutyLocations({ searchParams }: { searchParams: Pr
       {locations.map((l) => (
         <section key={l.id} className={`no-print card space-y-2 ${l.active ? "" : "opacity-60"}`}>
           <div className="flex flex-wrap justify-between gap-2 text-sm"><b>{l.name}</b>
-            <span className="text-gray-500">{l.area} · radius {l.radius_m} m · {l.lat !== null ? `${l.lat.toFixed(5)}, ${l.lng?.toFixed(5)}` : <span className="text-warn">position not set</span>} · {l.code_issued_at ? `label issued ${formatLagos(l.code_issued_at)}` : <span className="text-warn">no label yet</span>}</span></div>
+            <span className="text-gray-500">{l.area} · Radius {l.radius_m} m · {l.lat !== null ? `${l.lat.toFixed(5)}, ${l.lng?.toFixed(5)}` : <span className="text-warn">Position Not Set</span>} · {l.code_issued_at ? `Label Issued ${formatLagos(l.code_issued_at)}` : <span className="text-warn">No Label Yet</span>}</span></div>
           {isAdmin && <details><summary className="cursor-pointer text-sm text-gray-500">Edit</summary><div className="mt-2"><LocationForm loc={l} /></div></details>}
           {canIssue && l.active && <IssueCode id={l.id} issued={!!l.code_issued_at} />}
         </section>
       ))}
       {isAdmin && (
         <details className="no-print card" open={locations.length === 0}>
-          <summary className="cursor-pointer font-semibold">Add a Location</summary>
+          <summary className="cursor-pointer font-semibold">Step 1 · Add a Location</summary>
           <div className="mt-3"><LocationForm /></div>
           <p className="mt-2 text-xs text-gray-500">Stand at the spot with your phone and tap “Use my current position”. A radius of 50–150 m suits most areas (GPS is less precise indoors).</p>
         </details>
