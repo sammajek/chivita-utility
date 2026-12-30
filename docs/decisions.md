@@ -468,3 +468,9 @@ Each entry: date, decision, who decided, notes.
   Overlapping rotations are refused. Cancelling needs a reason and is kept in the audit trail.
 - The pattern in force today follows the schedule automatically, checked every 5 minutes. Check-in scans (arrival/leaving vs shift check-in), attendance flags, office alerts and KPIs use it.
   The attendance report counts office days and shift days separately for rotating staff.
+
+## 2026-12-30 — Pre-approval also applies after sign-up
+
+- Sometimes a person signs up before their email is on the Staff tab; they become an inactive Viewer.
+  Linking their Staff row, or setting its pre-approved role, now gives them that role and activates them.
+  This only happens for accounts never approved (inactive Viewer). Fixed for Isah Ibrahim (now Engineer, active).
