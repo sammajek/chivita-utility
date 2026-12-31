@@ -53,6 +53,13 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
     person.profile_id ? supabase.from("profiles").select("work_pattern").eq("id", person.profile_id).maybeSingle() : Promise.resolve({ data: null }),
     person.profile_id ? supabase.rpc("open_followups", { p_profile: person.profile_id } as never) : Promise.resolve({ data: [] }),
   ]);
+  // register readings on the shifts this person was on duty for, this month (shared with whoever else was on duty)
+  const monthFrom = `${today.slice(0, 7)}-01`;
+  const { data: readAcc } = person.profile_id
+    ? await supabase.rpc("person_reading_accountability", { p_from: monthFrom, p_to: today, p_profile: person.profile_id } as never)
+    : { data: [] };
+  const ra = ((readAcc ?? []) as { profile_id: string; shifts: number; shifts_complete: number; due: number; recorded: number; missing: number; entered_by_me: number }[])
+    .find((r) => r.profile_id === person.profile_id);
   const office = (pp as { work_pattern?: string } | null)?.work_pattern === "office";
   const followups = (fus ?? []) as Followup[];
   const overdue = followups.filter((f) => f.overdue).length;
@@ -132,6 +139,21 @@ export default async function KpiPage({ searchParams }: { searchParams: Promise<
         </table>
       </div>
       <p className="text-xs text-gray-500">✅ on/above target · ❌ below target · — no data yet. Quarter and year figures add up the counts behind each month, so busy weeks count more than quiet ones. Hover a KPI for how it is calculated.</p>
+
+      {person.profile_id && !office && (
+        <section className="card space-y-1 text-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-semibold">Register Readings on My Shifts · This Month</h2>
+            <Link href={`/registers/accountability?period=custom&from=${monthFrom}&to=${today}`} className="text-brand">Details →</Link>
+          </div>
+          {ra && Number(ra.due) > 0 ? (
+            <p><b className={Number(ra.missing) ? "text-crit" : "text-ok"}>{Math.round((Number(ra.recorded) * 1000) / Number(ra.due)) / 10}% recorded</b>
+              {" "}({Number(ra.recorded).toLocaleString()} of {Number(ra.due).toLocaleString()}) over {ra.shifts} shift{Number(ra.shifts) === 1 ? "" : "s"} on duty ·
+              {" "}{ra.shifts_complete} complete · <b>{Number(ra.missing).toLocaleString()} missing</b> · {Number(ra.entered_by_me).toLocaleString()} entered personally</p>
+          ) : <p className="text-gray-500">No counted shifts on duty this month yet.</p>}
+          <p className="text-xs text-gray-500">Shared result: whoever is on duty in a shift and area shares its recorded and missing readings, however the machines were split between them.</p>
+        </section>
+      )}
 
       {person.profile_id && (
         <section className="card space-y-2">

@@ -484,3 +484,14 @@ Each entry: date, decision, who decided, notes.
   (80%) and at each further 10%. Change `plan_db_limit_mb` / `plan_storage_limit_mb` after moving to a paid plan.
 - Fix: editing equipment failed with `invalid input value for enum asset_status: "Active"` (the Title Case change had
   altered the stored value of the Status drop-down). Status options now store lowercase codes.
+
+## 2026-12-31 — Shared shift accountability for register readings
+
+- Several people can be on duty in one shift and split the equipment between them. Every reading keeps the name of
+  the person who entered it (from their login), but the shift's result counts for everyone on duty in that shift and
+  area: all readings recorded = complete for all of them; any reading not recorded = all of them are accountable.
+- Unit: one machine at one reading time on a register (as for the missing-reading flags). Day 07:00–19:00, Night 19:00–07:00.
+  Not counted: monitoring off, machine down / outage, slot still within its grace time.
+- Report: Equipment Registers → Reading Accountability (by person and by shift, with who was on duty, who entered what,
+  and what was missing). Each person's KPI page shows "Register Readings on My Shifts · This Month". Not added to the
+  11 corporate KPIs.
