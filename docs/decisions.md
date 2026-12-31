@@ -474,3 +474,13 @@ Each entry: date, decision, who decided, notes.
 - Sometimes a person signs up before their email is on the Staff tab; they become an inactive Viewer.
   Linking their Staff row, or setting its pre-approved role, now gives them that role and activates them.
   This only happens for accounts never approved (inactive Viewer). Fixed for Isah Ibrahim (now Engineer, active).
+
+## 2026-12-31 — Pilot safeguards on the free plans (3-month test run)
+
+- Weekly full backup: Admin → Backup & Usage → Download Backup Now saves every record into one compressed file on the
+  admin's device (photos not included). Each backup is logged; a "Weekly backup due" flag is raised when the last one
+  is older than `backup_interval_days` (7) and closes itself when a backup is taken.
+- Usage meter for database (500 MB) and photo storage (1 GB) against the free-plan limits; a flag at `usage_warn_pct`
+  (80%) and at each further 10%. Change `plan_db_limit_mb` / `plan_storage_limit_mb` after moving to a paid plan.
+- Fix: editing equipment failed with `invalid input value for enum asset_status: "Active"` (the Title Case change had
+  altered the stored value of the Status drop-down). Status options now store lowercase codes.

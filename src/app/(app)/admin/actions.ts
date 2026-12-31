@@ -55,7 +55,7 @@ export async function updateAsset(_p: AdminState, f: FormData): Promise<AdminSta
   const { error } = await supabase.from("assets").update({
     name: String(f.get("name")),
     area: String(f.get("area")) || null,
-    status: String(f.get("status")),
+    status: String(f.get("status") ?? "active").toLowerCase(),
     criticality: String(f.get("criticality") ?? "") || null,
     confirmed: f.get("confirmed") === "on",
     notes: String(f.get("notes") ?? "").trim() || null,

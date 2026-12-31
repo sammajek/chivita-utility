@@ -7,12 +7,13 @@ import { formatLagos } from "@/lib/time";
 import { describeStandard } from "@/lib/evaluate";
 import { addAsset, removeNeverExisted, saveMeter, saveRoleAccess, savePoint, linkPointTask, importStaffCsv, saveCause, saveCleaningActivity, saveCleaningZone, saveListItem, savePmTask, setRegisterAsset, saveStaff, setTempPassword, updateAsset, updateParameter, updateSetting, updateUser } from "./actions";
 import { AliasToggle, MonitorToggle } from "./Toggles";
+import { BackupButton } from "./BackupButton";
 import type { Parameter } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 const TABS = [
-  ["users", "Users"], ["staff", "Staff"], ["access", "Access"], ["review", "To Review"], ["assets", "Equipment Inventory"], ["limits", "Limits"], ["registers", "Equipment Registers"], ["pm", "PM Tasks"], ["meters", "Meters"], ["lists", "Pick Lists"], ["cleaning", "Cleaning Setup"], ["causes", "Downtime Causes"], ["points", "Maintenance Points"], ["audit", "Audit Trail"], ["settings", "Settings"],
+  ["users", "Users"], ["staff", "Staff"], ["access", "Access"], ["review", "To Review"], ["assets", "Equipment Inventory"], ["limits", "Limits"], ["registers", "Equipment Registers"], ["pm", "PM Tasks"], ["meters", "Meters"], ["lists", "Pick Lists"], ["cleaning", "Cleaning Setup"], ["causes", "Downtime Causes"], ["points", "Maintenance Points"], ["audit", "Audit Trail"], ["backup", "Backup & Usage"], ["settings", "Settings"],
 ] as const;
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; freq?: string; type?: string; eq?: string; who?: string; t?: string; act?: string; from?: string; role?: string }> }) {
@@ -45,6 +46,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {tab === "causes" && <Causes type={sp.type ?? "Unplanned Breakdown"} eq={sp.eq ?? ""} />}
       {tab === "points" && <Points eq={sp.eq ?? ""} />}
       {tab === "audit" && <Audit who={sp.who ?? ""} t={sp.t ?? ""} act={sp.act ?? ""} from={sp.from ?? ""} q={q} />}
+      {tab === "backup" && <BackupUsage />}
       {tab === "settings" && <Settings />}
     </div>
   );
@@ -477,7 +479,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <L t="Model"><input name="model" defaultValue={a.model ?? ""} className="input py-2" /></L>
             <L t="Capacity"><input name="capacity" defaultValue={a.capacity ?? ""} className="input py-2" /></L>
             <L t="Location"><input name="location" defaultValue={a.location ?? ""} className="input py-2" /></L>
-            <L t="Status"><select name="status" defaultValue={a.status} className="input py-2"><option>Active</option><option>Standby</option><option>Retired</option></select></L>
+            <L t="Status"><select name="status" defaultValue={a.status} className="input py-2"><option value="active">Active</option><option value="standby">Standby</option><option value="retired">Retired</option></select></L>
             <L t="Criticality"><select name="criticality" defaultValue={a.criticality ?? ""} className="input py-2"><option value="">—</option><option>A</option><option>B</option><option>C</option></select></L>
             <L t="Rated output"><input name="rated_output" defaultValue={a.rated_output ?? ""} placeholder="e.g. 3.5" inputMode="decimal" className="input py-2" /></L>
             <L t="Rated unit"><input name="rated_unit" defaultValue={a.rated_unit ?? ""} placeholder="t/h, m³/h, TR" className="input py-2" /></L>
@@ -742,6 +744,72 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <ActionForm action={saveCleaningActivity} submit="Add activity" className="flex flex-wrap items-center gap-2 border-t pt-2">
             <input name="name" required placeholder="New activity" className="input min-w-0 flex-1 py-2" />
           </ActionForm>
+        </section>
+      </div>
+    );
+  }
+
+  async function BackupUsage() {
+    const [{ data: usage, error }, { data: log }, { data: interval }] = await Promise.all([
+      supabase.rpc("platform_usage"),
+      supabase.from("backup_log").select("id, taken_at, file_name, tables, row_count, bytes, taken_by").order("taken_at", { ascending: false }).limit(10),
+      supabase.from("app_settings").select("value").eq("key", "backup_interval_days").maybeSingle(),
+    ]);
+    if (error) return <p className="card text-sm text-gray-600">Backup &amp; usage is being set up and is not available yet.</p>;
+    const u = usage as { db_bytes: number; storage_bytes: number; files: number; db_limit_bytes: number; storage_limit_bytes: number; warn_pct: number; tables: { name: string; bytes: number }[] };
+    const days = Number(interval?.value ?? 7);
+    const backups = (log ?? []) as { id: string; taken_at: string; file_name: string; tables: number; row_count: number; bytes: number; taken_by: string }[];
+    const ids = [...new Set(backups.map((b) => b.taken_by))];
+    const { data: people } = ids.length ? await supabase.from("profiles").select("id, full_name").in("id", ids) : { data: [] };
+    const nameOf = new Map((people ?? []).map((p) => [p.id, p.full_name]));
+    const last = backups[0];
+    const ageDays = last ? (Date.now() - new Date(last.taken_at).getTime()) / 86_400_000 : null;
+    const due = ageDays === null || ageDays >= days;
+    const mb = (b: number) => (b / 1048576).toFixed(b < 10 * 1048576 ? 1 : 0);
+    const Meter = ({ label, used, limit, note }: { label: string; used: number; limit: number; note: string }) => {
+      const pct = limit > 0 ? Math.min(100, (used * 100) / limit) : 0;
+      const tone = pct >= 95 ? "bg-crit" : pct >= u.warn_pct ? "bg-warn" : "bg-ok";
+      const word = pct >= 95 ? "Critical" : pct >= u.warn_pct ? "Warning" : "OK";
+      return (
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm"><b>{label}</b>
+            <span className="tabular-nums text-gray-700">{mb(used)} MB of {mb(limit)} MB · <b>{pct.toFixed(0)}%</b> · {word}</span></div>
+          <div className="h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={label}>
+            <div className={`h-full rounded-full ${tone}`} style={{ width: `${Math.max(pct, 1)}%` }} />
+          </div>
+          <p className="text-xs text-gray-500">{note}</p>
+        </div>
+      );
+    };
+    return (
+      <div className="space-y-4">
+        <section className="card space-y-3">
+          <h2 className="section-title">Weekly Backup</h2>
+          <p className={`text-sm ${due ? "font-medium text-warn" : "text-gray-700"}`}>
+            {last ? <>Last backup {formatLagos(last.taken_at)} by {nameOf.get(last.taken_by) ?? "—"} ({Math.floor(ageDays!)} day{Math.floor(ageDays!) === 1 ? "" : "s"} ago). </> : <>No backup has been taken yet. </>}
+            {due ? "A backup is due now." : `Next one due within ${Math.ceil(days - ageDays!)} day(s).`}
+          </p>
+          <BackupButton />
+          <ul className="list-disc space-y-1 pl-5 text-xs text-gray-600">
+            <li>Downloads every record (readings, downtime, PM, flags, audit trail, users…) into one compressed file on this device. Use a laptop or PC: it takes a minute or two.</li>
+            <li>Keep the file off this platform: a work laptop, OneDrive or a USB stick. Keep at least the last 4 weekly files.</li>
+            <li>Photos are not in the file (they stay in photo storage). The free plan has no automatic backups, so this file is the only copy if something goes wrong.</li>
+            <li>A “Weekly Backup Due” flag is raised when the last backup is older than {days} days (setting <code>backup_interval_days</code>).</li>
+          </ul>
+          {backups.length > 0 && (
+            <div className="table-wrap"><table className="data-table"><thead><tr><th>When</th><th>By</th><th>File</th><th className="text-right">Rows</th><th className="text-right">Size</th></tr></thead>
+              <tbody>{backups.map((b) => <tr key={b.id}><td className="whitespace-nowrap">{formatLagos(b.taken_at)}</td><td>{nameOf.get(b.taken_by) ?? "—"}</td><td className="break-all text-xs">{b.file_name}</td><td className="text-right tabular-nums">{Number(b.row_count).toLocaleString()}</td><td className="text-right tabular-nums">{mb(b.bytes)} MB</td></tr>)}</tbody></table></div>
+          )}
+        </section>
+        <section className="card space-y-4">
+          <h2 className="section-title">Usage Against the Free Plan</h2>
+          <Meter label="Database (all records)" used={u.db_bytes} limit={u.db_limit_bytes} note="When full, the app can no longer save new records." />
+          <Meter label="Photo Storage" used={u.storage_bytes} limit={u.storage_limit_bytes} note={`${u.files.toLocaleString()} photo${u.files === 1 ? "" : "s"} stored. When full, new photos are refused.`} />
+          <p className="text-xs text-gray-500">A flag is raised at {u.warn_pct}% (setting <code>usage_warn_pct</code>) and again at each further 10%. Plan limits: settings <code>plan_db_limit_mb</code> and <code>plan_storage_limit_mb</code> (change them if you move to a paid plan).</p>
+          <div>
+            <h3 className="mb-1 text-sm font-semibold">Largest Tables</h3>
+            <div className="table-wrap"><table className="data-table compact"><tbody>{u.tables.map((t) => <tr key={t.name}><td>{t.name}</td><td className="text-right tabular-nums">{mb(t.bytes)} MB</td></tr>)}</tbody></table></div>
+          </div>
         </section>
       </div>
     );
