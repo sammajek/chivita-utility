@@ -495,3 +495,5 @@ Each entry: date, decision, who decided, notes.
 - Report: Equipment Registers → Reading Accountability (by person and by shift, with who was on duty, who entered what,
   and what was missing). Each person's KPI page shows "Register Readings on My Shifts · This Month". Not added to the
   11 corporate KPIs.
+- Visibility: the Reading Accountability report (including the per-person table) is visible to every signed-in user
+  (owner, 2026-12-31: transparency within the team).
