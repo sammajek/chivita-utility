@@ -55,7 +55,7 @@ const KIND: Record<string, string> = {
   adhoc_overdue: "Ad-hoc Task Overdue",
   duty_scan_suspect: "Check-in Scan Doubtful",
   duty_not_scanned: "On Duty, Not Scanned at Site",
-  office_no_scan: "No Arrival Scan (Office Hours)",
+  office_no_scan: "No Arrival Scan (Office Hours)", backup_due: "Weekly Backup Due", usage_high: "Plan Limit Nearly Reached",
 };
 const SEV: Record<string, string> = { critical: "border-l-crit", warning: "border-l-warn", info: "border-l-gray-300" };
 const LEVEL = ["Reminder", "Escalated to on-duty engineer", "Escalated to shift manager"];
