@@ -497,3 +497,10 @@ Each entry: date, decision, who decided, notes.
   11 corporate KPIs.
 - Visibility: the Reading Accountability report (including the per-person table) is visible to every signed-in user
   (owner, 2026-12-31: transparency within the team).
+
+## 2027-01-01 — Readings counted from 11 Jan 2027 07:00; test run before that
+
+- `reading_monitor_from` = 2027-01-11 07:00 Lagos. The team can log readings during the test run, but no missing-reading
+  flags are raised and the Reading Accountability report counts nothing before that time. Out-of-spec, critical and
+  early-entry checks still work during the test run.
+- 2,005 open missing-reading flags from the test period were closed in bulk (resolution note records the reason).
