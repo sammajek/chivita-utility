@@ -504,3 +504,4 @@ Each entry: date, decision, who decided, notes.
   flags are raised and the Reading Accountability report counts nothing before that time. Out-of-spec, critical and
   early-entry checks still work during the test run.
 - 2,005 open missing-reading flags from the test period were closed in bulk (resolution note records the reason).
+- Other flags (PM overdue, patrols, check-ins, handovers, training, AMC) keep running during the test run (owner, 2027-01-01).
